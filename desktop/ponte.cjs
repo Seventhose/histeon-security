@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('security', Object.freeze({
   esporta: id => ipcRenderer.invoke('hs:esporta', id),
   rapporto: id => ipcRenderer.invoke('hs:rapporto', id),
   confronta: (id, origine) => ipcRenderer.invoke('hs:confronta', { id, origine }),
+  variazioni: (azione, id) => ipcRenderer.invoke('hs:variazioni', { azione, id }),
   cerca: testo => ipcRenderer.invoke('hs:cerca', testo),
   avanzamento: ricevi => {
     if (typeof ricevi !== 'function') return

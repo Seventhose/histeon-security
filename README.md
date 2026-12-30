@@ -1,12 +1,12 @@
 # Histeon Security
 
-Histeon Security legge sul tuo computer l’inventario di WordPress, confronta due rilevazioni e cerca componenti su più siti. Puoi usarlo su Linux o Windows x64, senza installare un plugin. L’accesso alle origini è in **sola lettura**.
+Histeon Security legge sul tuo computer gli inventari di WordPress e confronta due copie di MainWP. Puoi vedere su quali siti è cambiata una versione, trovare i componenti attivi e salvare un rapporto dei soli risultati che ti interessano. Funziona su Linux e Windows x64 senza installare un plugin. L’accesso alle origini è in **sola lettura**.
 
-**Anteprima 0.4.1** · Il confronto usa **20 avvisi storici**. Prima di intervenire consulta i bollettini aggiornati del produttore. L’app non applica patch, non filtra il traffico e non certifica la sicurezza del sito.
+**Anteprima 0.5.0** · Il confronto usa **20 avvisi storici**. Prima di intervenire consulta i bollettini aggiornati del produttore. L’app non applica patch, non filtra il traffico e non certifica la sicurezza del sito.
 
-![Ricerca di WooCommerce fra quattro siti di esempio nella finestra di Histeon Security](docs/ricerca.png)
+![Confronto fra due copie di esempio con due siti cambiati e uno con versioni inferiori](docs/variazioni.png)
 
-La 0.4.1 riutilizza le voci identiche all’interno di una lettura, compatta l’indice e ripristina subito i risultati quando torni all’elenco. Se rileggi la fonte, ricalcola le corrispondenze. Trovi le [misure su 100.000 componenti](docs/Prestazioni.md) insieme ai comandi per ripetere la prova.
+La 0.5.0 permette di fissare un riferimento per l’intero catalogo. Con **Rileggi**, se l’archivio compresso è invariato, l’app verifica tutti i byte e riusa l’indice in memoria. Trovi le [misure su 100.000 componenti](docs/Prestazioni.md) insieme ai comandi per ripetere la prova.
 
 ## Provalo in un minuto
 
@@ -17,9 +17,11 @@ node bin/catalogo.mjs --esempio
 node scripts/esempi.mjs
 node bin/catalogo.mjs --file Esempi/catalogo-di-prova.sql.gz --cerca "woocommerce 9.8.5 attivo"
 node bin/catalogo.mjs --file Esempi/catalogo-di-prova.sql.gz --confronta 12 Esempi/negozio-prima.json
+node bin/catalogo.mjs --file Esempi/catalogo-di-prova.sql.gz --variazioni Esempi/catalogo-prima.sql.gz
+node bin/catalogo.mjs --file Esempi/catalogo-di-prova.sql.gz --rapporto-variazioni Esempi/catalogo-prima.sql.gz
 ```
 
-La ricerca trova il negozio con ID 12. Il confronto mostra l’aggiornamento di WooCommerce e la disattivazione di Contact Form 7. I quattro siti sono inventati. Lo script crea la cartella `Esempi` una volta sola.
+La [ricerca](docs/ricerca.png) trova il negozio con ID 12. Il confronto con il JSON mostra l’aggiornamento di WooCommerce e la disattivazione di Contact Form 7. Le due copie includono cinque ID fittizi, di cui tre abbinati. Sulla vetrina con ID 13 trovi due versioni inferiori. Lo script crea la cartella `Esempi` una volta sola.
 
 ## Apri la finestra
 
@@ -28,7 +30,13 @@ npm ci
 npm start
 ```
 
-La preparazione richiede npm e l’accesso alla rete per le dipendenze e il primo avvio di Electron. Dopo la preparazione puoi lavorare offline. Scegli **Apri inventario → Inventario o copia MainWP** e apri il file compresso appena generato. In **Siti** premi **Ctrl+K** per cercare. In **Confronto** puoi scegliere il JSON precedente.
+La preparazione richiede npm e l’accesso alla rete per le dipendenze e il primo avvio di Electron. Dopo la preparazione puoi lavorare offline.
+
+1. In **Apri inventario → Inventario o copia MainWP** apri `Esempi/catalogo-di-prova.sql.gz`.
+2. Vai in **Siti → Confronta copie → Scegli una copia precedente** e indica `Esempi/catalogo-prima.sql.gz`.
+3. Premi **Con versioni inferiori** e apri la vetrina. **Torna alle variazioni** conserva filtro e pagina. **Rapporto filtrato** raccoglie tutti i risultati del filtro, anche nelle pagine successive.
+
+Per seguire un intervento parti da **Confronta copie → Usa i dati attuali**. Dopo la sincronizzazione in MainWP premi **Ctrl+R**. Il riferimento resta in memoria fino al cambio di origine o alla chiusura del confronto o dell’app.
 
 ## Usa i tuoi dati
 

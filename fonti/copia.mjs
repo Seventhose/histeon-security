@@ -1,6 +1,7 @@
 // Lettura selettiva del formato mariadb-dump di MainWP Linux, come nel lettore di Histeon SEO.
 // Qui si conservano anche versioni e data di sincronizzazione. Nessun interprete SQL.
 import { createGunzip } from 'node:zlib'
+import { createHash } from 'node:crypto'
 import { Writable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { leggiFile, MiB } from './lettura.mjs'
@@ -177,12 +178,33 @@ function separatore(parser) {
   }
 }
 
-export async function estraiCopia(nome, aggiungi, avanzamento) {
+// Una sola impronta in memoria per la fonte aperta. Si legge tutto il file anche quando data e dimensione coincidono.
+async function invariata(file, byte, precedente, avanzamento) {
+  if (precedente?.byte !== byte) return false
+  const hash = createHash('sha256')
+  const buffer = Buffer.allocUnsafe(Math.min(MiB, byte))
+  for (let letti = 0; letti < byte;) {
+    const { bytesRead } = await file.read(buffer, 0, Math.min(buffer.length, byte - letti), letti)
+    esigi(bytesRead > 0)
+    hash.update(buffer.subarray(0, bytesRead))
+    letti += bytesRead
+    avanzamento?.({ fase: 'verifica', letti, totale: byte })
+  }
+  return hash.digest('hex') === precedente.sha256
+}
+
+export async function estraiCopia(nome, aggiungi, avanzamento, verifica) {
   const parser = lettore(aggiungi)
   const righe = separatore(parser)
-  await leggiFile(nome, 200 * MiB, async (file, dati) => {
+  return leggiFile(nome, 200 * MiB, async (file, dati) => {
     esigi(dati.size > 0)
+    if (verifica?.precedente && await invariata(file, dati.size, verifica.precedente, avanzamento)) {
+      return { identica: true, impronta: verifica.precedente }
+    }
     const sorgente = file.createReadStream({ highWaterMark: MiB, autoClose: false, start: 0, end: dati.size - 1 })
+    // Sulla prima apertura calcoliamo l'impronta sugli stessi blocchi che alimentano la decompressione.
+    const hash = verifica && createHash('sha256')
+    if (hash) sorgente.on('data', parte => hash.update(parte))
     const zip = createGunzip({ chunkSize: MiB })
     let totale = 0, ultimo = -1
     // Consegnare l'errore originale al flusso prima di chiudere la decompressione.
@@ -204,6 +226,8 @@ export async function estraiCopia(nome, aggiungi, avanzamento) {
     })
     await pipeline(sorgente, zip, destinazione)
     righe.fine()
+    parser.fine()
+    esigi(sorgente.bytesRead === dati.size)
+    if (hash) return { impronta: { byte: dati.size, sha256: hash.digest('hex') } }
   })
-  parser.fine()
 }

@@ -2,6 +2,7 @@ import { categorie, nomi, lista, plurale, data, statoAttivo, scritto, blocco, sp
 import { icona, svg } from './icone.mjs'
 import { contiene, elenco, elencoSiti, filtri } from './elenchi.mjs'
 import { confronto } from './confronto.mjs'
+import { elencoVariazioni, pulsanteConfronto } from './variazioni.mjs'
 import { criteri } from '../motore/ricerca.mjs'
 
 const api = window.security
@@ -20,6 +21,8 @@ let catalogo, sito, timer
 let vista = 'panoramica'
 let inCorso = false
 let filtroSiti = filtri()
+let filtroVariazioni
+const mostraVariazioni = () => cambia('variazioni')
 function apertura(nome, ...nodi) {
   perId('messaggio').hidden = true
   perId('titolo-dialogo').textContent = nome
@@ -73,6 +76,7 @@ function guida() {
     scritto('h3', '', 'File e attivazione'), p('La lettura diretta considera le cartelle standard dei plugin e dei temi. Non esegue il codice del sito. Lo stato attivo, l’edizione e i requisiti possono richiedere una conferma.'),
     scritto('h3', '', 'Cerca e confronta'), p('Con Ctrl+K cerchi tra tutti i siti. Scrivi il nome del componente, la versione esatta e, se serve, attivo, inattivo o ignoto. Con Ctrl+F cerchi nella lista aperta. Ctrl+O apre una nuova origine.'),
     p('In Confronto puoi caricare un JSON dello stesso sito o tenere il riferimento in memoria durante una rilettura. Il riferimento si perde quando cambi sito o origine o chiudi la finestra.'),
+    p('In Siti scegli «Confronta copie» per confrontare tutto MainWP. Puoi usare una copia precedente o fissare i dati attuali e premere «Rileggi» dopo un aggiornamento. Il riferimento rimane in memoria finché tieni aperta la stessa origine. Le date sono quelle di sincronizzazione dei singoli siti.'),
     scritto('h3', '', 'Suggerimenti ed esportazione'), p('Le schede usano le regole e il consulto già registrato nel laboratorio. Ogni proposta richiede una revisione. Il JSON contiene solo componenti, versioni, stato ed eventuali requisiti. Il rapporto del sito include il confronto aperto. In Siti puoi salvare tutto il catalogo o scegliere «Rapporto filtrato» per i soli risultati della ricerca, comprese le pagine successive.'),
     link('Usa il connettore', connettore))
 }
@@ -105,7 +109,9 @@ api.avanzamento(({ fase, letti, totale }) => {
   const testo = {
     file: 'Intestazioni esaminate · ' + letti.toLocaleString('it-IT'),
     pannello: 'Lettura di MainWP Linux…',
+    verifica: 'Verifica della copia · ' + (totale ? Math.floor(letti / totale * 100) : 0) + '%',
     copia: 'Lettura della copia · ' + (totale ? Math.floor(letti / totale * 100) : 0) + '%',
+    confronto: 'Confronto dei siti · ' + letti + ' di ' + totale,
     riepiloghi: 'Preparazione dei riepiloghi · ' + plurale(letti, 'sito', 'siti')
   }
   etichetta.textContent = testo[fase] || 'Raccolta dei dati…'
@@ -130,13 +136,68 @@ async function carica(tipo) {
       return
     }
     if (!r.valore) return
+    if (r.valore.identica) {
+      const { aggiornamenti, creato, ripiego } = r.valore
+      for (const [pos, epoca] of aggiornamenti) {
+        const s = catalogo.siti[pos]
+        s.epoca = epoca
+        if (s.id === sito.id) sito.epoca = epoca
+      }
+      Object.assign(catalogo, { creato, ripiego, riletto: new Date().toLocaleTimeString('it-IT'), identica: true })
+      if (r.valore.variazioni) catalogo.variazioni = r.valore.variazioni
+      if (aggiornamenti.length && ['siti', 'variazioni'].includes(vista)) cambia(vista, 'tutti', false)
+      else { testata(); avvertenze() }
+      return
+    }
     catalogo = r.valore
     sito = catalogo.primo
     if (tipo === 'rileggi') catalogo.riletto = new Date().toLocaleTimeString('it-IT')
     if (!catalogo.conserva) filtroSiti = filtri()
-    cambia(catalogo.conserva ? vista : catalogo.siti.length > 1 ? 'siti' : 'panoramica', 'tutti', tipo !== 'inizio')
-    if (tipo === 'rileggi' && !catalogo.conserva) messaggio('Il sito selezionato non è più presente. Verifica il nuovo elenco.')
+    if (!catalogo.variazioni) filtroVariazioni = undefined
+    const riepilogo = catalogo.variazioni && (vista === 'variazioni' || !catalogo.conserva ||
+      (vista === 'confronto' && !sito.confronto))
+    cambia(riepilogo ? 'variazioni' : catalogo.conserva ? vista : catalogo.siti.length > 1 ? 'siti' : 'panoramica', 'tutti', tipo !== 'inizio')
+    if (tipo === 'rileggi' && !catalogo.conserva) messaggio('Il sito selezionato non è più presente o ha cambiato origine. Verifica il nuovo elenco.')
   } catch { errore('Non è stato possibile completare la lettura.') }
+  finally { inCorso = false }
+}
+
+function scegliCopia() {
+  const file = opzione('file', 'Scegli una copia precedente', 'Apri un file .sql.gz dello stesso pannello MainWP.', () => variazioni('file'))
+  const fissa = opzione('strati', 'Usa i dati attuali', 'Tienili in memoria e premi «Rileggi» dopo le modifiche.', () => variazioni('sessione'))
+  file.id = 'scegli-copia'
+  fissa.id = 'fissa-catalogo'
+  apertura('Confronta copie', blocco('hs-opzioni', file, fissa),
+    p('Il confronto include tutti i siti, anche quelli fuori dai filtri. Verranno abbinati solo ID e origini coincidenti.', 'xb-muted'))
+}
+
+async function variazioni(azione, id) {
+  if (inCorso) return
+  if (azione === 'scegli') return scegliCopia()
+  inCorso = true
+  if (['file', 'sessione'].includes(azione)) attesa('Confronto dei siti')
+  try {
+    const r = await api.variazioni(azione, id)
+    dialogo.close()
+    if (r.errore) {
+      apertura('Confronto interrotto', p(motivi[r.causa] || 'Verifica il riferimento e scegli una copia MainWP valida.'),
+        p('I dati già aperti sono rimasti invariati.', 'xb-muted'), bottone('Scegli riferimento', 'xb-btn xb-btn--filo', scegliCopia))
+      return
+    }
+    if (!r.valore) return
+    if (azione === 'sito') {
+      sito = r.valore
+      return cambia('confronto')
+    }
+    if (sito.confronto?.origine === 'catalogo') sito.confronto = null
+    if (azione === 'chiudi') {
+      catalogo.variazioni = filtroVariazioni = undefined
+      return cambia('siti')
+    }
+    catalogo.variazioni = r.valore
+    filtroVariazioni = { ...filtri(), ordine: 'priorita' }
+    mostraVariazioni()
+  } catch { errore('Non è stato possibile completare il confronto.') }
   finally { inCorso = false }
 }
 
@@ -175,7 +236,7 @@ async function seleziona(id, ricerca, avviso) {
 function avvertenze() {
   const note = []
   if (catalogo.ripiego) note.push('Pannello non leggibile. È aperta l’ultima copia locale.')
-  if (vista === 'siti') {
+  if (vista === 'siti' || vista === 'variazioni') {
     const n = campo => catalogo.siti.reduce((somma, s) => somma + (Number(s[campo]) || 0), 0)
     const senzaData = catalogoMainWP() && catalogo.siti.filter(s => ['ignota', 'futura'].includes(s.epoca)).length
     if (senzaData) note.push(plurale(senzaData, 'data da verificare.', 'date da verificare.'))
@@ -198,43 +259,55 @@ function avvertenze() {
   perId('nota').replaceChildren(icona('allerta'), p(note.join(' ')))
 }
 
-function cambia(destinazione, filtro = 'tutti', sposta = true, ricerca = '') {
-  if (!sito) return
-  perId('messaggio').hidden = true
-  vista = destinazione
-  for (const b of document.querySelectorAll('[data-vista]')) {
-    if (b.dataset.vista === vista) b.setAttribute('aria-current', 'page')
-    else b.removeAttribute('aria-current')
-  }
-  const elenco = vista === 'siti'
+function testata() {
+  const variazioni = vista === 'variazioni'
+  const elenco = vista === 'siti' || variazioni
   const fonte = provenienze[catalogo.tipo]
   const wp = sito.wordpress && 'WordPress ' + sito.wordpress
   const quando = catalogoMainWP() ? 'Sincronizzazione ' + data(sito.sincronizzato) :
     ['json', 'mainwp-json'].includes(catalogo.tipo) && 'Data non disponibile'
   const completezza = sito.completo ? 'Inventario completo' : 'Inventario parziale'
-  const lettura = catalogo.riletto && 'Rilettura locale ' + catalogo.riletto
-  perId('titolo').textContent = elenco ? 'Siti' : sito.nome
+  const lettura = catalogo.riletto && 'Rilettura locale ' + catalogo.riletto + (catalogo.identica ? ' · Copia invariata' : '')
+  perId('titolo').textContent = variazioni ? 'Variazioni' : elenco ? 'Siti' : sito.nome
   perId('etichetta').textContent = fonte
   perId('etichetta').hidden = false
-  perId('origine').textContent = elenco
+  perId('origine').textContent = variazioni
+    ? lista([plurale(catalogo.variazioni.totali.confrontati, 'sito abbinato', 'siti abbinati') + ' su ' + catalogo.variazioni.totali.siti,
+      lettura || 'Lettura locale'])
+    : elenco
     ? lista([plurale(catalogo.siti.length, 'sito', 'siti'), catalogo.creato && 'Copia del ' + data(catalogo.creato), lettura || 'Lettura locale'])
     : lista([wp, completezza, quando, catalogoMainWP() && 'ID ' + sito.id, lettura])
   perId('esporta').hidden = elenco
   const rapporto = perId('rapporto')
-  rapporto.title = elenco ? 'Salva il rapporto di tutti i siti, inclusi quelli esclusi dai filtri' :
+  rapporto.title = variazioni ? 'Salva tutte le variazioni, inclusi i siti esclusi dai filtri' :
+    elenco ? 'Salva il rapporto di tutti i siti, inclusi quelli esclusi dai filtri' :
     sito.confronto ? 'Salva il rapporto del sito con il confronto' : 'Salva il rapporto del sito'
   rapporto.setAttribute('aria-label', rapporto.title)
-  rapporto.replaceChildren(icona('rapporto'), elenco ? 'Rapporto di tutti i siti' : 'Rapporto')
+  rapporto.replaceChildren(icona('rapporto'), variazioni ? 'Rapporto variazioni' : elenco ? 'Rapporto di tutti i siti' : 'Rapporto')
   perId('rileggi').hidden = catalogo.tipo === 'esempio' || (vista === 'confronto' && Boolean(sito.confronto))
+}
+
+function cambia(destinazione, filtro = 'tutti', sposta = true, ricerca = '') {
+  if (!sito) return
+  perId('messaggio').hidden = true
+  vista = destinazione
+  for (const b of document.querySelectorAll('[data-vista]')) {
+    if (b.dataset.vista === (vista === 'variazioni' ? 'siti' : vista)) b.setAttribute('aria-current', 'page')
+    else b.removeAttribute('aria-current')
+  }
+  const elenco = vista === 'siti'
+  testata()
   avvertenze()
   contenuto.replaceChildren()
   if (vista === 'panoramica') panoramica()
-  else if (vista === 'confronto') confronto(contenuto, sito, rivedi, catalogo.tipo === 'esempio' ? null : () => carica('rileggi'))
+  else if (vista === 'confronto') confronto(contenuto, sito, rivedi, catalogo.tipo === 'esempio' ? null : () => carica('rileggi'), mostraVariazioni)
+  else if (vista === 'variazioni') elencoVariazioni(contenuto, catalogo, filtroVariazioni, variazioni,
+    ids => esporta(true, { variazioni: ids }))
   else if (elenco) elencoSiti(contenuto, catalogo.siti, filtroSiti, rigaSito,
     siti => esporta(true, { siti, avviso: filtroSiti.avviso?.id || null }), () => {
       filtroSiti = filtri()
       cambia('siti')
-    })
+    }, catalogoMainWP() && pulsanteConfronto(catalogo.variazioni, scegliCopia, mostraVariazioni))
   else tabella(filtro, ricerca)
   if (sposta) perId('titolo').focus({ preventScroll: true })
   window.scrollTo(0, 0)
@@ -421,7 +494,7 @@ async function esporta(rapporto, selezione) {
   if (inCorso || !sito) return
   inCorso = true
   try {
-    const r = rapporto ? await api.rapporto(selezione || (vista === 'siti' ? 'tutti' : sito.id)) : await api.esporta(sito.id)
+    const r = rapporto ? await api.rapporto(selezione || (vista === 'variazioni' ? 'variazioni' : vista === 'siti' ? 'tutti' : sito.id)) : await api.esporta(sito.id)
     if (r.errore) apertura('Esportazione non riuscita', p(r.causa === 'esistente' ? 'Il file esiste già. Scegli un nome diverso per conservarlo.' :
       'Scegli un nome nuovo con estensione ' + (rapporto ? '.txt' : '.json') + ' in una cartella scrivibile.'))
     else if (r.valore) messaggio(rapporto ? 'Rapporto salvato senza indirizzi.' : 'Inventario salvato senza nome del sito o indirizzo.')

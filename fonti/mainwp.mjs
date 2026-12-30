@@ -20,12 +20,20 @@ function decodifica(testo) {
   if (typeof testo !== 'string' || testo.length > 4 * MiB) return null
   try { return JSON.parse(testo) } catch { return null }
 }
-function nomeSito(raw, n) {
+// La vista mostra solo il nome. L'abbinamento fra copie distingue anche porta e percorso di installazione.
+const origini = new WeakMap()
+export const origineSito = sito => origini.get(sito.inventario) ?? null
+function nomeSito(raw, n, inventario) {
   const anonimo = 'Sito ' + n
   if (typeof raw !== 'string' || raw.length > 4096) return anonimo
   try {
     const u = new URL(raw)
-    return /^https?:$/.test(u.protocol) && u.hostname.length <= 253 && /^[a-z0-9._-]+$/i.test(u.hostname) ? u.hostname : anonimo
+    if (!/^https?:$/.test(u.protocol) || u.hostname.length > 253 || !/^[a-z0-9._-]+$/i.test(u.hostname)) return anonimo
+    if (/^https?:\/\/[^\/@?#]+(?:[\/?#]|$)/i.test(raw) && !/[\x00-\x20\\]/.test(raw) && !u.username && !u.password) {
+      const base = u.origin + u.pathname.replace(/\/$/, '')
+      origini.set(inventario, createHash('sha256').update(base).digest('hex'))
+    }
+    return u.hostname
   } catch { return anonimo }
 }
 
@@ -82,7 +90,7 @@ function raccolta() {
       quanti += inventario.componenti.length
       if (quanti > 100000) throw new RangeError('Catalogo troppo grande.')
       mappa.set(id, {
-        id, nome: nomeSito(r.url, id), sospeso: flag(r.suspended), prova: flag(r.is_staging),
+        id, nome: nomeSito(r.url, id, inventario), sospeso: flag(r.suspended), prova: flag(r.is_staging),
         listeMancanti, saltati, inventario
       })
     }
@@ -98,10 +106,13 @@ function raccolta() {
   return { aggiungi, chiudi }
 }
 
-export async function copia(nome, creato = null, avanzamento) {
+export async function copia(nome, creato = null, avanzamento, verifica) {
+  if (verifica) delete verifica.impronta
   const dati = raccolta()
-  await estraiCopia(nome, dati.aggiungi, avanzamento)
-  return { tipo: 'copia', creato, siti: dati.chiudi() }
+  const esito = await estraiCopia(nome, dati.aggiungi, avanzamento, verifica)
+  const catalogo = esito?.identica ? { tipo: 'copia', creato, identica: true } : { tipo: 'copia', creato, siti: dati.chiudi() }
+  if (verifica) verifica.impronta = esito.impronta
+  return catalogo
 }
 
 const esadecimale = s => {
@@ -145,7 +156,7 @@ async function pannello(socket) {
   return { tipo: 'pannello', creato: null, siti: dati.chiudi() }
 }
 
-export async function daMainWPLinux(avanzamento) {
+export async function daMainWPLinux(avanzamento, verifica) {
   if (process.platform !== 'linux') throw new Error('Aprire una copia esportata da MainWP Linux.')
   const radice = join(homedir(), '.local/share/mainwp-linux')
   const socket = sotto(radice, 'run', 'mariadb.sock')
@@ -162,5 +173,5 @@ export async function daMainWPLinux(avanzamento) {
   const base = sotto(cartella, ultima.name)
   const info = json(await primiByte(sotto(base, 'info.json'), 64 * 1024))
   if (info.id !== ultima.name || !data(info.creato)) throw new Error('Copia non identificabile.')
-  return { ...await copia(sotto(base, 'database.sql.gz'), data(info.creato), avanzamento), ripiego }
+  return { ...await copia(sotto(base, 'database.sql.gz'), data(info.creato), avanzamento, verifica), ripiego }
 }

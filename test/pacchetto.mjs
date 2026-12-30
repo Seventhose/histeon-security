@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict'
 import { join, resolve } from 'node:path'
 import { esempi } from '../scripts/pc-esempi.mjs'
+import { prepara } from '../desktop/dati.mjs'
+import { confrontaCataloghi } from '../motore/cataloghi.mjs'
 import { daFile, daRiferimento } from '../fonti/catalogo.mjs'
 import { indiceComponenti, cercaComponenti, confrontaInventari } from '../motore/strumenti.mjs'
 import { tmpdir } from 'node:os'
@@ -44,7 +46,7 @@ const pacchetto = join(base, immagine)
 const verifica = mkdtempSync(join(tmpdir(), 'verifica-histeon-'))
 const impronte = readFileSync(join(base, 'SHA256SUMS'), 'utf8').trimEnd().split('\n')
 const previsti = [immagine, zip, windows + '/Histeon Security.exe', windows + '/resources/app.asar',
-  'Guida.txt', 'LICENSE-Histeon.txt', 'connettore/rileva.php', 'Esempi/catalogo-di-prova.sql.gz', 'Esempi/negozio-prima.json']
+  'Guida.txt', 'LICENSE-Histeon.txt', 'connettore/rileva.php', 'Esempi/catalogo-di-prova.sql.gz', 'Esempi/catalogo-prima.sql.gz', 'Esempi/negozio-prima.json']
 assert.deepEqual(impronte.map(r => r.slice(66)).sort(), previsti.sort())
 for (const riga of impronte) {
   const [hash, p] = riga.split('  ')
@@ -103,7 +105,11 @@ for (const dir of [win, base]) {
   assert.equal(await impronta(join(dir, 'Guida.txt')), await impronta(join(repo, 'docs/Guida-pc.md')))
   assert.equal(await impronta(join(dir, 'connettore/rileva.php')), await impronta(join(repo, 'connettore/rileva.php')))
   for (const [p, dati] of esempi) assert.deepEqual(readFileSync(join(dir, p)), dati)
-  const { siti } = await daFile(join(dir, 'Esempi/catalogo-di-prova.sql.gz'))
+  const attuale = await daFile(join(dir, 'Esempi/catalogo-di-prova.sql.gz'))
+  const { siti } = attuale
+  const precedente = await daFile(join(dir, 'Esempi/catalogo-prima.sql.gz'))
+  const { totali } = confrontaCataloghi(prepara(precedente), prepara(attuale))
+  assert.deepEqual([totali.siti, totali.confrontati, totali.variati, totali.inferiori], [5, 3, 2, 1])
   assert.equal(siti.length, 4)
   assert.ok(siti.every(s => s.nome.endsWith('.invalid')))
   const indice = indiceComponenti(siti)

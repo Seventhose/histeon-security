@@ -11,3 +11,4 @@ Indica la versione o il commit, il sistema operativo e il risultato atteso. Prep
 - Tratta la copia di MainWP come un backup riservato. L’app ne estrae solo i campi necessari all’inventario. Per trasferire un singolo sito preferisci il JSON.
 - Controlla la data dell’ultima sincronizzazione, l’edizione e lo stato del componente. Il campione storico è limitato e può mancare un avviso rilevante.
 - Le istruzioni per creare pacchetti locali producono eseguibili privi di firma digitale. Mantieni attive le protezioni del sistema operativo.
+- Confronta copie provenienti dallo stesso pannello. Un ID e un indirizzo coincidenti non dimostrano che si tratti della stessa installazione dopo una migrazione o un ripristino. L’impronta della copia permette di riconoscere una rilettura invariata nella sessione e non autentica la fonte.

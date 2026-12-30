@@ -63,6 +63,10 @@ export async function leggiFile(p, massimo, visita) {
     controllaApertura(prima, dopo, resolve(p), await realpath(p))
     const risultato = await visita(file, dopo)
     controllaFine(dopo, await file.stat())
+    // Anche il percorso scelto deve puntare ancora al file appena letto.
+    const attuale = await percorso(p, 'isFile')
+    if (attuale.dev !== dopo.dev || attuale.ino !== dopo.ino) throw new Error('File sostituito durante la lettura.')
+    controllaFine(dopo, attuale)
     return risultato
   } finally { await file.close() }
 }

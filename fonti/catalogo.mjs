@@ -23,8 +23,8 @@ export async function daCartella(dir, avanzamento) {
   return singolo('cartella', 'Cartella WordPress', inventario, { saltati })
 }
 
-export async function daFile(nome, avanzamento) {
-  if (/\.sql\.gz$/i.test(nome)) return copia(nome, null, avanzamento)
+export async function daFile(nome, avanzamento, verifica) {
+  if (/\.sql\.gz$/i.test(nome)) return copia(nome, null, avanzamento, verifica)
   if (!/\.json$/i.test(nome)) throw new TypeError('Estensione inattesa.')
   const dati = json(await primiByte(nome, MiB))
   if (!oggetto(dati)) throw new TypeError('Formato inatteso.')
@@ -46,15 +46,17 @@ export async function daRiferimento(nome) {
   return (await daFile(nome)).siti[0].inventario
 }
 
+export function epoca(data, ora = Date.now() / 1000) {
+  return !data ? 'ignota' : data > ora + 300 ? 'futura' : ora - data > 86400 ? 'storica' : 'recente'
+}
+
 export function qualita(sito, ora = Date.now() / 1000) {
   let nonLette = 0, senzaStato = 0
   for (const v of sito.inventario.componenti) {
     if (!v.versione) nonLette++
     if (v.attivo === null) senzaStato++
   }
-  const data = sito.sincronizzato
-  const epoca = !data ? 'ignota' : data > ora + 300 ? 'futura' : ora - data > 86400 ? 'storica' : 'recente'
-  return { nonLette, senzaStato, epoca }
+  return { nonLette, senzaStato, epoca: epoca(sito.sincronizzato, ora) }
 }
 
 // Ogni conteggio riguarda schede relative a componenti osservati. Le assenze in liste parziali restano ignote.

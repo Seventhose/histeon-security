@@ -45,4 +45,26 @@ SQL
 "$DB/bin/mariadb-dump" "${args[@]}" --single-transaction --hex-blob --databases mainwp > /scratch/prova.sql
 node test/contratto-pc.mjs fonti
 node test/fonti.mjs --pannello
+node --input-type=module <<'JS'
+import { execFileSync } from 'node:child_process'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
+import assert from 'node:assert/strict'
+import { daMainWPLinux } from './fonti/catalogo.mjs'
+const riferimento = '/scratch/precedente.sql.gz'
+const sql = readFileSync('/scratch/prova.sql', 'utf8').replace('6.5.1', '6.5.2').replace('1700000000', '1699999999')
+writeFileSync(riferimento, gzipSync(sql), { flag: 'wx' })
+const verifica = { precedente: { byte: 1, sha256: '0'.repeat(64) } }
+assert.equal((await daMainWPLinux(undefined, verifica)).tipo, 'pannello')
+assert.equal(verifica.impronta, undefined)
+const testo = execFileSync(process.execPath, ['bin/catalogo.mjs', '--mainwp', '--variazioni', riferimento], { encoding: 'utf8' })
+assert.doesNotMatch(testo, /riservato|privato|\.invalid|https?:|[a-f0-9]{64}/)
+const { righe, totali } = JSON.parse(testo)
+assert.equal(totali.confrontati, 2)
+assert.equal(totali.variati, 1)
+assert.equal(righe[0].id, 23)
+assert.equal(righe[0].inferiori, 1)
+assert.equal(righe[1].stato, 'incerto')
+console.log('OK Confronto tra copia precedente e pannello MariaDB locale, nessun riuso sul socket.')
+JS
 FINE

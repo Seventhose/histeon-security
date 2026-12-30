@@ -23,7 +23,7 @@ export const pe = richiedi('resedit')
 export const nome = 'Histeon Security'
 export const licenza = join(repo, 'LICENSE')
 export const app = {
-  name: 'histeon-security', productName: nome, version: '0.4.1-locale.1',
+  name: 'histeon-security', productName: nome, version: '0.5.0-locale.1',
   private: true, license: 'GPL-3.0-or-later', description: 'Inventario locale di WordPress', main: 'desktop/main.mjs'
 }
 export const immagine = 'Histeon-Security-linux-x64.AppImage'
@@ -36,8 +36,8 @@ export const file = [
     f + '-latin-ext-wght-normal.woff2'].map(n => 'assets/telaio/caratteri/' + n)),
   'desktop/index.html', 'desktop/main.mjs', 'desktop/ponte.cjs', 'desktop/vista.mjs',
   'desktop/icone.mjs', 'desktop/lettore.mjs', 'desktop/security.css', 'desktop/dati.mjs',
-  'desktop/elementi.mjs', 'desktop/elenchi.mjs', 'desktop/confronto.mjs',
-  'motore/inventario.mjs', 'motore/versioni.mjs', 'motore/ricerca.mjs', 'motore/strumenti.mjs',
+  'desktop/elementi.mjs', 'desktop/elenchi.mjs', 'desktop/confronto.mjs', 'desktop/variazioni.mjs',
+  'motore/inventario.mjs', 'motore/versioni.mjs', 'motore/ricerca.mjs', 'motore/strumenti.mjs', 'motore/cataloghi.mjs',
   'fonti/cartella.mjs', 'fonti/catalogo.mjs', 'fonti/mainwp.mjs', 'fonti/copia.mjs', 'fonti/lettura.mjs',
   'dati/avvisi.json', 'dati/azioni.json', 'dati/mainwp-esempio.json', 'risultati/consulto.json'
 ]

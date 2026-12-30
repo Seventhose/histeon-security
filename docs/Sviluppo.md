@@ -16,6 +16,8 @@ npm test
 npm run test:php
 npm run esempi
 node bin/catalogo.mjs --file Esempi/catalogo-di-prova.sql.gz --rapporto tutti
+node bin/catalogo.mjs --file Esempi/catalogo-di-prova.sql.gz --variazioni Esempi/catalogo-prima.sql.gz
+node test/cataloghi.mjs --grande
 ```
 
 La prova PHP usa collegamenti simbolici e fisici in una cartella temporanea. Su Linux con Bubblewrap e gli spazi dei nomi utente disponibili puoi provare i limiti in memoria. Per la finestra prepara le dipendenze con `npm ci` e avvia l’app almeno una volta con `npm start`. Le prove grafiche richiedono anche Xvfb, xauth, fontconfig e le librerie di sistema di Electron. Gli script di isolamento presuppongono una distribuzione con percorsi come quelli di Debian o Ubuntu.
@@ -25,9 +27,20 @@ bash scripts/prova-limiti.sh --estesa
 npm run test:pacchetto
 bash scripts/prova-desktop.sh
 bash scripts/prova-desktop.sh '' durata 30
+bash scripts/prova-desktop.sh '' variazioni
 ```
 
 Il profilo della prova grafica è temporaneo. Il processo di prova gira in uno spazio isolato senza rete e senza accesso alla cartella personale. Non riutilizzare i parametri del test nell’applicazione normale.
+
+## Confronto di più siti
+
+La prova grafica `variazioni` fissa un catalogo di riferimento nella finestra. Alterna 100.000 versioni inferiori, una rilettura invariata, 2.000 ID senza abbinamenti e il ritorno alla copia iniziale. Dopo ciascuna lettura verifica anche gli ID e i conteggi del rapporto esportato.
+
+L’opzione `--variazioni` restituisce un JSON con conteggi e righe per ID. Usa `--rapporto-variazioni` per il testo. Il riferimento dopo l’opzione è sempre un archivio MainWP precedente. L’origine attuale può essere `--file attuale.sql.gz` oppure `--mainwp`. La finestra e il terminale condividono [il confronto](../motore/cataloghi.mjs). L’esempio di carico prova due inventari di 100.000 componenti e un caso con 2.000 ID senza abbinamenti.
+
+Il lettore locale abbina l’ID di MainWP e l’impronta dell’indirizzo di installazione, inclusi schema, porta e percorso. Esclude parametri e frammento. Date invertite o identità dubbie impediscono l’abbinamento. Le righe di un solo inventario rimangono visibili con la loro provenienza. Il rapporto aggregato omette nomi, indirizzi, impronte, identificativi dei componenti e termini di ricerca.
+
+Alla prima apertura di una copia la finestra calcola SHA-256 sugli stessi blocchi compressi mandati al decompressore. In rilettura controlla il contenuto del file, la stabilità del percorso e l’età delle sincronizzazioni. Se il file è invariato riusa l’indice. Quando occorre confrontare nuovi dati il lettore chiede l’indice di riferimento al processo principale solo a lettura avvenuta. Un errore o un annullamento conserva il catalogo aperto.
 
 ## MainWP Linux
 

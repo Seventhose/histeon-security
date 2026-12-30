@@ -24,11 +24,13 @@ function attributi(v) {
   return (v.slug.length << 8) | (fattore << 6) | (edizione << 4) | (stato << 2) | categorie.indexOf(v.tipo)
 }
 
-export function indiceComponenti(siti) {
+export function indiceComponenti(siti, { condivisi = false } = {}) {
   const totale = siti.reduce((n, s) => n + s.inventario.componenti.length, 0)
   const codici = new Uint32Array(totale), voci = new Uint32Array(totale + 1)
   const campi = new Uint16Array(totale)
   const prodotti = new Map(), parti = [], elenco = []
+  // Solo MainWP riusa le stesse voci immutabili. Gli altri ingressi saltano questo controllo.
+  const usati = condivisi ? new WeakMap() : null
   let fine = 0, distinti = 0
   function registra(v) {
     const { slug } = v
@@ -54,7 +56,16 @@ export function indiceComponenti(siti) {
     return distinti++
   }
   for (const { id, inventario } of siti) {
-    for (const v of inventario.componenti) codici[fine++] = registra(v)
+    if (!usati) {
+      for (const v of inventario.componenti) codici[fine++] = registra(v)
+    } else for (const v of inventario.componenti) {
+      let n = usati.get(v)
+      if (n === undefined) {
+        n = registra(v)
+        if (Object.isFrozen(v)) usati.set(v, n)
+      }
+      codici[fine++] = n
+    }
     elenco.push({ id, fine, completo: inventario.completo })
   }
   // Solo i byte effettivamente occupati attraversano il confine tra il lettore e la finestra.
@@ -77,13 +88,46 @@ function decodifica({ voci, campi, dati }, i) {
 }
 
 // La finestra ricostruisce solo i dati del sito richiesto, anche per il salvataggio JSON.
-export function inventarioDaIndice(indice, posizione) {
+function leggiIndice(indice, posizione) {
   const { elenco, codici } = indice
   if (!Number.isSafeInteger(posizione) || posizione < 0 || posizione >= elenco.length) throw new RangeError()
   const { completo, fine } = elenco[posizione]
   const componenti = []
   for (let i = elenco[posizione - 1]?.fine ?? 0; i < fine; i++) componenti.push(decodifica(indice, codici[i]))
-  return normalizza({ completo, componenti })
+  return { completo, componenti }
+}
+
+export function inventarioDaIndice(indice, posizione) {
+  return normalizza(leggiIndice(indice, posizione))
+}
+
+// Gli indici appartengono a due letture distinte. Codici uguali possono indicare componenti diversi.
+// Saltiamo il dettaglio solo per sequenze identiche, con un solo componente per tipo e slug.
+export function confrontoTraIndici(a, b) {
+  const coppie = new Map()
+  function identici(i, j) {
+    const da = a.elenco[i - 1]?.fine ?? 0, daB = b.elenco[j - 1]?.fine ?? 0
+    const n = a.elenco[i].fine - da
+    if (n !== b.elenco[j].fine - daB || a.elenco[i].completo !== b.elenco[j].completo) return null
+    const visti = new Set()
+    let parziali = 0
+    for (let k = 0; k < n; k++) {
+      const x = a.codici[da + k], y = b.codici[daB + k]
+      let nota = coppie.get(x)
+      if (nota?.y !== y) {
+        if (a.campi[x] !== b.campi[y] ||
+            a.dati.slice(a.voci[x], a.voci[x + 1]) !== b.dati.slice(b.voci[y], b.voci[y + 1])) return null
+        const v = decodifica(a, x)
+        nota = { y, chiave: chiave(v), parziale: !v.versione || v.attivo === null }
+        if (coppie.size < 4096) coppie.set(x, nota)
+      }
+      if (visti.has(nota.chiave)) return null
+      visti.add(nota.chiave)
+      if (nota.parziale) parziali++
+    }
+    return { voci: [], avvisi: [], parziali }
+  }
+  return (i, j) => identici(i, j) ?? confrontaInventari(leggiIndice(a, i), leggiIndice(b, j))
 }
 
 export function cercaComponenti(indice, testo) {
@@ -252,7 +296,8 @@ export function rapporto(sito, confronto) {
   righe.push('', 'Avvisi su componenti non osservati · ' + schede.filter(a => !a.occorrenze).length,
     'Un elenco parziale non dimostra l’assenza di un componente.')
   if (confronto) {
-    righe.push('', confronto.origine === 'sessione' ? 'Confronto con il riferimento in memoria della stessa sessione.' :
+    righe.push('', confronto.origine === 'catalogo' ? 'Confronto con il riferimento MainWP abbinato per ID e origine.' :
+      confronto.origine === 'sessione' ? 'Confronto con il riferimento in memoria della stessa sessione.' :
       'Confronto con il JSON scelto · verificare che appartenga allo stesso sito.',
       'Riferimento ' + copertura(confronto.primaCompleto) + ' · attuale ' + copertura(confronto.dopoCompleto),
       'Dati coincidenti · ' + confronto.invariati + '   Differenze o dubbi · ' + confronto.voci.length,

@@ -54,7 +54,7 @@ with ufficiale.open('rb') as origine:
 with zipfile.ZipFile(ufficiale) as z:
     componenti = set(z.namelist()) - {'electron.exe', 'resources/default_app.asar'}
     extra = {'connettore/rileva.php', 'Guida.txt', 'Histeon Security.exe', 'resources/app.asar',
-             'Esempi/catalogo-di-prova.sql.gz', 'Esempi/negozio-prima.json', 'LICENSE-Histeon.txt'}
+             'Esempi/catalogo-di-prova.sql.gz', 'Esempi/catalogo-prima.sql.gz', 'Esempi/negozio-prima.json', 'LICENSE-Histeon.txt'}
     inclusi = {f.relative_to(cartella).as_posix() for f in cartella.rglob('*') if f.is_file()}
     assert inclusi == componenti | extra
     for p in componenti:

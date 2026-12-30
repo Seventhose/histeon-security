@@ -147,6 +147,9 @@ strong { font-weight: var(--hs-peso) }
 .hs-istruzione { padding: var(--xb-space-2) var(--hs-spazio); border-bottom: 1px solid var(--xb-line); background: var(--xb-page) }
 .hs-azioni, .hs-filtro-avviso { display: flex; align-items: center; gap: var(--xb-space-4) }
 .hs-filtro-avviso { margin-bottom: var(--hs-spazio); padding: var(--hs-spazio); justify-content: space-between }
+.hs-azioni, .hs-pannello .xb-panel-head { flex-wrap: wrap }
+.hs-riferimento { gap: var(--xb-space-4) }
+.hs-variazione .xb-pill { max-width: 100%; white-space: normal }
 .hs-risultato { color: var(--xb-filo-scuro); font-weight: var(--hs-peso); font-size: var(--xb-text-meta) }
 .hs-progresso { accent-color: var(--xb-filo-scuro); height: var(--xb-space-3); width: 100% }
 .hs-tabella[aria-busy] { pointer-events: none; opacity: .65 }
@@ -233,6 +236,8 @@ strong { font-weight: var(--hs-peso) }
   .hs[data-xb-filo="security"] { --hs-spazio: var(--xb-space-3); --hs-distanza: var(--xb-space-4); --xb-bar: var(--xb-space-12) }
   .hs-corpo { padding-block: var(--xb-space-4) }
   .hs-testa { gap: var(--xb-space-2) }
+  .hs-pannello .xb-panel-head:has(.hs-riferimento) { padding-block: var(--xb-space-2) }
+  .hs-riferimento, .hs-azioni:has(.hs-riferimento) { gap: var(--xb-space-3) }
   .hs-testa__testo p { margin-top: var(--xb-space-1) }
   .hs-nota { padding-block: var(--xb-space-2) }
   .hs-filtri { padding-block: var(--xb-space-2); gap: var(--xb-space-2) }

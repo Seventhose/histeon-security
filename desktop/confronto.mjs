@@ -1,4 +1,4 @@
-import { blocco, bottone, categorie, lista, nomi, p, titolo, pillola, plurale, scritto, span } from './elementi.mjs'
+import { blocco, bottone, categorie, data, lista, nomi, p, titolo, pillola, plurale, scritto, span } from './elementi.mjs'
 import { contiene, elenco } from './elenchi.mjs'
 import { icona } from './icone.mjs'
 
@@ -20,7 +20,7 @@ function riga(v) {
   return dati
 }
 
-export function confronto(destinazione, sito, rivedi, rileggi) {
+export function confronto(destinazione, sito, rivedi, rileggi, torna) {
   const dati = sito.confronto
   const scegli = bottone(dati ? 'Cambia JSON' : 'Scegli un JSON', dati ? 'xb-btn' : 'xb-btn xb-btn--filo', () => rivedi('file'), 'apri')
   scegli.id = 'scegli-riferimento'
@@ -42,18 +42,26 @@ export function confronto(destinazione, sito, rivedi, rileggi) {
   }
 
   const sessione = dati.origine === 'sessione'
+  const catalogo = dati.origine === 'catalogo'
   const descrivi = (n, completo) => plurale(n, 'componente', 'componenti') + (completo ? ' · completo' : ' · parziale')
-  const chiudi = bottone('Chiudi confronto', 'hs-link', () => rivedi('dimentica'))
+  const chiudi = bottone(catalogo ? 'Chiudi dettaglio' : 'Chiudi confronto', 'hs-link', () => rivedi('dimentica'))
   chiudi.id = 'dimentica'
-  const indicazione = sessione ? 'Riferimento in memoria' : 'Riferimento JSON'
+  const indicazione = catalogo ? 'Riferimento MainWP' : sessione ? 'Riferimento in memoria' : 'Riferimento JSON'
   const azioni = blocco('hs-confronto__azioni')
+  if (catalogo) {
+    const ritorno = bottone('Torna alle variazioni', 'hs-link', torna, 'confronto')
+    ritorno.id = 'torna-variazioni'
+    azioni.append(ritorno)
+  }
   if (rileggi) azioni.append(bottone('Rileggi e confronta', 'xb-btn xb-btn--filo', rileggi, 'rileggi'))
-  azioni.append(scegli, chiudi)
+  if (!catalogo) azioni.append(scegli)
+  azioni.append(chiudi)
   const fonti = blocco('hs-confronto__fonti',
     blocco('hs-riga__nome', scritto('strong', '', indicazione), span(descrivi(dati.primaTotale, dati.primaCompleto), 'hs-meta')),
     icona('freccia'),
     blocco('hs-riga__nome', scritto('strong', '', 'Inventario attuale'), span(descrivi(dati.dopoTotale, dati.dopoCompleto), 'hs-meta')))
-  const nota = sessione ? 'Il riferimento resta in memoria finché rimani su questo sito.' :
+  const nota = catalogo ? 'Sincronizzazione del riferimento · ' + data(dati.dataPrima) + '.' :
+    sessione ? 'Il riferimento resta in memoria finché rimani su questo sito.' :
     'Il JSON non identifica il sito. Assicurati di aver scelto il riferimento corretto.'
   const testo = lista([plurale(dati.invariati, 'voce coincidente', 'voci coincidenti'),
     dati.parziali && plurale(dati.parziali, 'voce in comune con dati incompleti', 'voci in comune con dati incompleti'),

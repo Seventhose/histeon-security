@@ -1,12 +1,12 @@
 # Histeon Security per il computer
 
-Anteprima locale 0.4.1 per Linux e Windows x64. La finestra si apre su dati di esempio. Puoi usarla senza collegare un sito o installare un plugin. Non avvia server e non scarica modelli.
+Anteprima locale 0.5.0 per Linux e Windows x64. La finestra si apre su dati di esempio. Puoi usarla senza collegare un sito o installare un plugin. Non avvia server e non scarica modelli.
 
 Il codice originale dell’app e del connettore è distribuito con licenza GNU GPL versione 3 o successiva (GPL-3.0-or-later). Nei pacchetti trovi il testo in LICENSE-Histeon.txt. I componenti riutilizzati mantengono le proprie licenze. I sorgenti pubblici sono disponibili su https://github.com/Seventhose/histeon-security.
 
 ## Avvio dai sorgenti
 
-Dalla radice del progetto esegui `npm ci`, `npm run esempi` e `npm start`. Se hai già generato la cartella Esempi puoi riutilizzarla. Per la sola riga di comando vedi il [README](../README.md).
+Dalla radice del progetto esegui `npm ci`, `npm run esempi` e `npm start`. Se hai già generato gli esempi della 0.5.0 puoi riutilizzarli e saltare il secondo comando. Per la sola riga di comando vedi il [README](../README.md).
 
 ## Avvio da un pacchetto preparato in locale
 
@@ -23,6 +23,8 @@ Per verificare le impronte dalla cartella della consegna su Linux usa `sha256sum
 1. Scegli **Apri inventario → Inventario o copia MainWP**. Nella cartella **Esempi** apri direttamente **catalogo-di-prova.sql.gz**. Lascia il file compresso. I quattro siti sono inventati, con date storiche e un errore simulato.
 2. Premi **Ctrl+K** e scrivi `woocommerce 9.8.5 attivo`. Trovi il negozio con ID 12. Sostituendo `attivo` con `inattivo` trovi la vetrina con ID 13. Puoi salvare un **Rapporto filtrato**.
 3. Torna al negozio cercando `#12`. Apri il sito, poi **Confronto → Scegli un JSON** e seleziona **Esempi/negozio-prima.json**. WooCommerce passa da 9.8.4 a 9.8.5 e Contact Form 7 risulta disattivato. Entrambi i cambiamenti sono già nei dati di prova.
+4. Torna in **Siti → Confronta copie → Scegli una copia precedente** e apri **Esempi/catalogo-prima.sql.gz**. Il confronto include tutti i siti anche se hai lasciato `#12` nella ricerca. Su cinque ID, tre siti si possono abbinare e due mostrano variazioni. Un sito compare solo prima e uno solo ora.
+5. Seleziona **Con versioni inferiori**. Apri la vetrina con ID 13 per vedere le due versioni scese. **Torna alle variazioni** conserva il filtro. **Rapporto filtrato** salva il riepilogo della sola vetrina.
 
 ## Apri inventario
 
@@ -33,6 +35,8 @@ Per verificare le impronte dalla cartella della consegna su Linux usa `sha256sum
 
 Durante la lettura delle copie, la barra mostra la frazione di archivio letta. Per le cartelle appare il numero di intestazioni esaminate. **Annulla** o **Esc** interrompe la lettura e conserva la selezione precedente. Lo stesso accade se il nuovo file è danneggiato o supera i limiti. Nessuna origine si riapre automaticamente all’avvio successivo.
 
+Con **Rileggi** o **Ctrl+R**, se è già aperta una copia compressa, l’app legge il file e ne confronta l’impronta SHA-256 con quella ottenuta all’apertura. Se tutti i byte coincidono, **Copia invariata** indica che puoi continuare sullo stesso elenco. L’app aggiorna l’età delle sincronizzazioni. Se il contenuto è cambiato ricostruisce il catalogo. Il pannello attivo, i JSON e le cartelle vengono letti nuovamente. L’impronta rimane in memoria per la sessione e non certifica l’autenticità della copia.
+
 ## Trova un componente su più siti
 
 1. In **Siti** scrivi il nome del sito o il suo ID esatto, ad esempio `#12`. Per cercare un componente, scrivi il suo identificativo, anche in parte. Prova `woocommerce 9.8.5 attivo`. Le tre condizioni devono valere per la stessa voce. La versione numerica deve corrispondere esattamente al testo registrato.
@@ -42,7 +46,19 @@ Durante la lettura delle copie, la barra mostra la frazione di archivio letta. P
 
 In **Avvisi**, apri una riga per leggere l’intervallo di versioni, il passo suggerito e la fonte. **Copia link alla fonte** mette il collegamento negli appunti, senza aprire il browser. Con più siti, **Verifiche aperte** mostra gli altri casi per quell’avviso nel catalogo, compreso quello selezionato. Rientrano i componenti osservati con corrispondenza, dati incerti o stato inattivo o condizionato. Una voce mancante non viene conteggiata. **Tutti i siti** chiude questa selezione.
 
-## Confronta prima e dopo
+## Confronta tutti i siti MainWP
+
+Apri il catalogo attuale tramite **MainWP Linux** o una copia **.sql.gz**. Vai in **Siti → Confronta copie**. Anche con un solo sito puoi usare questa funzione.
+
+- Con **Scegli una copia precedente**, indica un secondo archivio dello stesso pannello. I cambiamenti si leggono dalla copia scelta all’inventario attuale.
+- Con **Usa i dati attuali**, conservi il catalogo di partenza nella memoria del PC. Dopo l’intervento e la sincronizzazione in MainWP, premi **Ctrl+R**. Se hai aperto un file, la rilettura usa lo stesso percorso. Se hai due file distinti, usa la prima modalità.
+- Il riferimento rimane fermo nella sessione. **Cambia** permette di sostituirlo. **Chiudi confronto**, l’apertura di un’altra origine o la chiusura dell’app lo rimuovono. Da **Siti** puoi rientrare con **Vedi variazioni**. I due elenchi hanno filtri indipendenti.
+
+I contatori indicano siti. La stessa riga può contribuire a più contatori. Le nuove corrispondenze riguardano i 20 avvisi storici e solo componenti osservati in entrambe le letture. Un cambio di attivazione può far emergere una corrispondenza anche con la stessa versione. Cerca per nome del sito attuale o ID, ad esempio `#13`. I siti presenti solo nel riferimento compaiono con il loro ID.
+
+Il confronto richiede lo stesso ID MainWP e lo stesso indirizzo di installazione, inclusi protocollo, porta e percorso. I parametri della richiesta e il frammento sono esclusi. Con **Identità incerta** o date di sincronizzazione invertite il dettaglio resta chiuso. Le date mancanti o future e le variazioni a parità di data richiedono verifica. **Solo prima** e **Solo ora** descrivono i due elenchi. Controlla in MainWP prima di dedurre che un sito o un componente sia stato rimosso.
+
+## Confronta un singolo sito
 
 - **Se hai già un JSON**, apri il sito attuale, scegli **Confronto** e poi **Scegli un JSON**. Seleziona un inventario precedente dello stesso sito. Il JSON minimo non contiene l’indirizzo o la data. Il programma non può confermare da solo l’identità del sito o l’ordine temporale.
 - **Per una verifica nella stessa sessione**, apri una fonte reale e scegli **Confronto → Usa i dati attuali**. Dopo una modifica esterna, premi **Rileggi e confronta**. La voce **Rilettura locale** indica a che ora il PC ha riletto i dati. Con MainWP controlla anche la data di sincronizzazione del sito. Per aggiornarla serve il pannello.
@@ -54,6 +70,7 @@ In **Avvisi**, apri una riga per leggere l’intervallo di versioni, il passo su
 ## Salva il lavoro
 
 - **Rapporto** salva un testo del singolo sito con i controlli in ordine di priorità e l’eventuale confronto aperto.
+- **Rapporto variazioni** elenca ID, stati, conteggi e motivi di verifica per tutti i siti delle due copie. **Rapporto filtrato** comprende solo i risultati dell’elenco corrente su tutte le pagine. Apri un sito abbinato e salva **Rapporto** se ti servono anche i singoli componenti.
 - **Rapporto di tutti i siti** comprende l’intero catalogo. **Rapporto filtrato** compare quando hai limitato l’elenco e salva le righe trovate, incluse le pagine successive. Se parti da una scheda, elenca i dettagli di quell’avviso e indica separatamente i conteggi generali.
 - Nomi dei siti, indirizzi, testo della ricerca e percorsi locali sono esclusi. Restano ID locali, versioni, date disponibili e identificativi dei componenti. Tieni privati sia i rapporti sia i JSON. Scegli un nome di file nuovo a ogni salvataggio.
 
@@ -92,5 +109,6 @@ Limiti di questa anteprima per origine
 
 - JSON fino a 1 MiB e 2.000 componenti per sito.
 - Copia MainWP fino a 200 MiB compressi e 768 MiB decompressi, massimo 1.000 siti e 100.000 componenti complessivi. Una riga può occupare al massimo 8 MiB. Il lettore considera fino a 100.000 righe delle tre tabelle MainWP.
+- Nel confronto i limiti valgono per ciascuna copia. Se i due cataloghi non hanno identificativi in comune, l’elenco può contenere fino a 2.000 ID.
 - Cartelle standard, fino a 10.000 intestazioni e 2.000 componenti. Apri copie stabili, senza scritture concorrenti.
 - Le letture dalla finestra si interrompono dopo 90 secondi. Su Windows scegli un percorso con lettera di unità. Se disponi solo di una cartella di rete, puoi trasferire sul PC il JSON generato dal connettore.

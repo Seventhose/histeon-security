@@ -23,8 +23,16 @@ if [[ "${2:-}" == durata ]]; then
   [[ "${3:-30}" =~ ^(30|60|90|120)$ ]] || exit 2
   args+=(--setenv HS_PROVA durata --setenv HS_GIRI "${3:-30}")
   tempo=300
-elif [[ "${2:-}" == tempi ]]; then
-  args+=(--setenv HS_PROVA tempi)
+elif [[ "${2:-}" == variazioni ]]; then
+  args+=(--setenv HS_PROVA variazioni)
+  tempo=300
+elif [[ "${2:-}" == tempi || "${2:-}" == tempi-copia ]]; then
+  args+=(--setenv HS_PROVA "$2")
+  if [[ "$2" == tempi-copia ]]; then
+    [[ -z "$1" && -f "$4" && ! -L "$4" && "$4" == *.sql.gz ]] || exit 2
+    args+=(--ro-bind "$4" /scratch/copia.sql.gz)
+    if [[ "${5:-}" == aperture ]]; then args+=(--setenv HS_APERTURE 1); fi
+  fi
   if [[ -n "${3:-}" ]]; then
     [[ -f "$3/desktop/main.mjs" ]]
     args+=(--ro-bind "$3" /prima --setenv HS_PRIMA 1)
@@ -37,10 +45,13 @@ umask 077
 mkdir -p /scratch/run /scratch/config /scratch/.X11-unix
 ingresso=/hs/test/desktop.mjs
 if [[ "${HS_PROVA:-}" == tempi ]]; then ingresso=/hs/test/carico-finestra.mjs; fi
+if [[ "${HS_PROVA:-}" == tempi-copia ]]; then ingresso=/hs/test/tempi-copia.mjs; fi
 if [[ "${HS_PROVA:-}" == durata ]]; then ingresso=/hs/test/desktop-durata.mjs; fi
+if [[ "${HS_PROVA:-}" == variazioni ]]; then ingresso=/hs/test/tempi-sessione.mjs; fi
 xvfb-run -a -e /scratch/x.log -s '-screen 0 1600x1080x24 -nolisten tcp' \
   /electron/electron --disable-gpu --disable-dev-shm-usage --no-sandbox --disable-background-networking \
   "$ingresso" > /scratch/prova.log 2>&1 || {
+    if [[ "${HS_PROVA:-}" == tempi-copia ]]; then echo 'Misura della copia interrotta.'; exit 1; fi
     tail -10 /scratch/x.log
     tail -28 /scratch/prova.log
     exit 1

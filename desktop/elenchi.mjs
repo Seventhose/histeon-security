@@ -17,7 +17,7 @@ function menu(nome, voci, valore) {
 
 // Paginazione e filtri comuni. Le risposte di una ricerca superata non sostituiscono quelle correnti.
 export function elenco({ destinazione, titolo, righe, etichetta, opzioni, filtra, riga, stato = filtri(),
-  ordini, cercaAltrove, catalogo, indicatori, intestazione, suggerimento, esporta }) {
+  ordini, cercaAltrove, catalogo, indicatori, intestazione, suggerimento, esporta, azione }) {
   const cerca = scritto('input', 'hs-cerca__campo')
   cerca.type = 'search'
   cerca.maxLength = 160
@@ -31,6 +31,7 @@ export function elenco({ destinazione, titolo, righe, etichetta, opzioni, filtra
   const barra = blocco('hs-filtri', blocco('hs-cerca', icona('cerca'), cerca), select)
   const pagina = blocco('hs-pagina')
   const azioni = blocco('hs-azioni', quanti)
+  if (azione) azioni.append(azione)
   const selezione = bottone('Rapporto filtrato', 'hs-link', () => esporta(filtrate.map(s => s.id)), 'salva')
   selezione.id = 'rapporto-filtrato'
   selezione.hidden = true
@@ -158,7 +159,7 @@ export function elenco({ destinazione, titolo, righe, etichetta, opzioni, filtra
   esegui(0)
 }
 
-export function elencoSiti(destinazione, tutti, stato, riga, esporta, rimuovi) {
+export function elencoSiti(destinazione, tutti, stato, riga, esporta, rimuovi, azione) {
   const avviso = stato.avviso
   const siti = avviso ? tutti.filter(s => s.aperti[avviso.id]) : tutti
   const presente = (v, s) => v.aperti[avviso.id] === s
@@ -180,7 +181,7 @@ export function elencoSiti(destinazione, tutti, stato, riga, esporta, rimuovi) {
         span(plurale(siti.length, 'sito', 'siti') + ' su ' + tutti.length + ' con verifiche aperte per questo avviso.', 'hs-meta')), chiudi))
   }
   elenco({
-    destinazione, stato, riga, esporta, titolo: 'Elenco siti', righe: siti, etichetta: 'Cerca sito, ID, plugin o tema',
+    destinazione, stato, riga, esporta, azione, titolo: 'Elenco siti', righe: siti, etichetta: 'Cerca sito, ID, plugin o tema',
     suggerimento: 'Puoi combinare nome, versione e stato, come in «woocommerce 9.8.5 attivo». Per un sito preciso cerca il suo ID, ad esempio #12.',
     opzioni: {
       tutti: 'Tutti i siti', prioritari: 'Con verifiche aperte', attivi: 'Con corrispondenze', dubbi: 'Da verificare',

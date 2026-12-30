@@ -1,4 +1,4 @@
-// Due piccoli ingressi fittizi per usare ricerca e confronto senza un sito né un database.
+// Due copie MainWP e un inventario fittizi per usare ricerca e confronto in locale.
 import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { daMainWP } from '../motore/inventario.mjs'
@@ -14,16 +14,24 @@ const siti = [
   { id: 15, nome: 'prova', wpversion: '6.5', plugins: [{ ...woo, version: '9.8.6' }], prova: true }
 ]
 const json = v => "'" + JSON.stringify(v).replaceAll('\\', '\\\\').replaceAll("'", "''") + "'"
-const tabella = (tipo, valori) => schema(tipo) + siti.map(s => '(' + valori(s).join(',') + ')').join(',\n') + ';\n'
-const contenuto = tabella('', s => [
-  s.id, "'https://" + s.nome + ".invalid'", json(s.plugins), json(s.themes || []), 0, Number(Boolean(s.prova)), "''"
-]) + tabella('_sync', s => [s.id, 1700000000 + s.id, s.errore ? "'esempio'" : "''"]) +
-  tabella('_options', s => [s.id, "'site_info'", json({ wpversion: s.wpversion })])
+function copia(elenco, tempo) {
+  const tabella = (tipo, valori) => schema(tipo) + elenco.map(s => '(' + valori(s).join(',') + ')').join(',\n') + ';\n'
+  return gzipSync(tabella('', s => [
+    s.id, "'https://" + s.nome + ".invalid'", json(s.plugins), json(s.themes || []), 0, Number(Boolean(s.prova)), "''"
+  ]) + tabella('_sync', s => [s.id, tempo + s.id, s.errore ? "'esempio'" : "''"]) +
+    tabella('_options', s => [s.id, "'site_info'", json({ wpversion: s.wpversion })]))
+}
+const precedenti = [
+  { ...siti[0], plugins: negozio.plugins.map(p => p === woo ? { ...p, version: '9.8.4' } :
+    p.slug.startsWith('contact-form-7/') ? { ...p, active: 1 } : p) },
+  { ...siti[1], wpversion: '6.4.3', plugins: [{ ...woo, version: '9.8.6', active: 0 }] },
+  { ...siti[2], errore: false },
+  { id: 16, nome: 'archivio', wpversion: '6.5', plugins: [] }
+]
 
-const prima = daMainWP(negozio)
-prima.componenti.find(c => c.slug === 'woocommerce').versione = '9.8.4'
-prima.componenti.find(c => c.slug === 'contact-form-7').attivo = true
+const prima = daMainWP(precedenti[0])
 export const esempi = new Map([
-  ['Esempi/catalogo-di-prova.sql.gz', gzipSync(contenuto)],
+  ['Esempi/catalogo-di-prova.sql.gz', copia(siti, 1700000000)],
+  ['Esempi/catalogo-prima.sql.gz', copia(precedenti, 1699900000)],
   ['Esempi/negozio-prima.json', Buffer.from(esporta(prima))]
 ])

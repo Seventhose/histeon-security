@@ -1,7 +1,7 @@
 {
   "name": "histeon-security",
   "productName": "Histeon Security",
-  "version": "0.4.1-locale.1",
+  "version": "0.5.0-locale.1",
   "description": "Inventario e confronto locale di WordPress con il connettore in sola lettura",
   "private": true,
   "license": "GPL-3.0-or-later",
@@ -16,7 +16,7 @@
   },
   "scripts": {
     "start": "electron .",
-    "test": "node test/contratto-pc.mjs motore && node test/contratto-pc.mjs finestra && node test/strumenti.mjs && node bin/catalogo.mjs --esempio --cerca woocommerce",
+    "test": "node test/contratto-pc.mjs motore && node test/contratto-pc.mjs finestra && node test/strumenti.mjs && node test/cataloghi.mjs && node bin/catalogo.mjs --esempio --cerca woocommerce",
     "test:php": "node test/motore.mjs && node test/fonti.mjs",
     "test:pacchetto": "node test/pacchetto.mjs",
     "esempi": "node scripts/esempi.mjs"

@@ -122,6 +122,31 @@ for (let i = 0; i < 1000; i++) {
 console.log('OK 20.000 esiti confrontati con la valutazione singola e i conteggi.')
 
 if (process.argv[2] === '--estesa') {
+  const controllo = {}
+  const p = nuovo('rilettura.sql.gz', gzipSync(originale, { level: 0 }))
+  const aFile = await daFile(p, undefined, controllo)
+  const verifica = { precedente: controllo.impronta }
+  const fasi = []
+  assert.equal((await daFile(p, r => fasi.push(r.fase), verifica)).identica, true)
+  assert.deepEqual(fasi, ['verifica'])
+  assert.deepEqual(aFile, catalogo)
+  assert.ok(!JSON.stringify(aFile).includes(controllo.impronta.sha256))
+  const corrotto = Buffer.from(readFileSync(p))
+  corrotto[corrotto.length - 6] ^= 1
+  writeFileSync(p, corrotto)
+  await assert.rejects(daFile(p, undefined, verifica))
+  assert.ok(!verifica.impronta)
+  const grande = nuovo('cambio.sql.gz', gzipSync(prefisso + originale, { level: 0 }))
+  await daFile(grande, undefined, controllo)
+  const durante = { precedente: controllo.impronta }
+  await assert.rejects(daFile(grande, stato => {
+    if (stato.fase === 'verifica' && stato.letti < stato.totale) truncateSync(grande, 0)
+  }, durante))
+  assert.ok(!durante.impronta)
+  const alias = join(root, 'copia-indiretta.sql.gz')
+  linkSync(p, alias)
+  await assert.rejects(daFile(alias, undefined, verifica))
+  console.log('OK Rilettura identica, corruzione a parità di lunghezza, interruzione e collegamenti.')
   // La classe di una riga si decide dal prefisso, che può cominciare alla fine di un blocco.
   const estranea = 'INSERT INTO ' + String.fromCharCode(96) + 'x_mainwp_wp_extra' + String.fromCharCode(96) + ' VALUES '
   const lunga = estranea.padEnd(8 * MiB, 'a')

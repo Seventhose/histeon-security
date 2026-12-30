@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 import { creaCopia } from './carico-dati.mjs'
 import { daEsempio } from '../fonti/catalogo.mjs'
 import { esempi } from '../scripts/pc-esempi.mjs'
+import { provaCataloghi } from './desktop-cataloghi.mjs'
 
 export async function caricoFinestra({ f, apri, esegui, clic, attendi, vede, mostra, testo, accessibilita, chiudi, premi, salva }) {
   const chiuso = () => attendi(() => esegui("!document.querySelector('dialog').open"), 'fine dialogo')
@@ -192,6 +193,7 @@ export async function caricoFinestra({ f, apri, esegui, clic, attendi, vede, mos
   await clic('#rileggi')
   await chiuso()
   await titolo('sito1000.invalid')
+  assert.match(await testo('#origine'), /Copia invariata/)
   await riposo()
   dialog.showOpenDialog = scegli
   writeFileSync('/scratch/incompleta.sql.gz', readFileSync(grande).subarray(0, -5))
@@ -273,14 +275,35 @@ export async function caricoFinestra({ f, apri, esegui, clic, attendi, vede, mos
   await conta(1)
   assert.match(await testo('.hs-risultato'), /9\.8\.5/)
   const fileProva = '/scratch/catalogo-di-prova.sql.gz'
+  await esegui("window.campoPrima = document.querySelector('#contenuto input'); void 0")
+  await clic('#rileggi')
+  await chiuso()
+  await conta(1)
+  assert.match(await testo('#origine'), /Copia invariata/)
+  assert.equal(await esegui("window.campoPrima === document.querySelector('#contenuto input')"), true)
+  await esegui('delete window.campoPrima')
+  const integra = readFileSync(fileProva)
+  const guasta = Buffer.from(integra)
+  guasta[guasta.length - 7] ^= 1
+  writeFileSync(fileProva, guasta)
+  await clic('#rileggi')
+  await attendi(async () => (await testo('#titolo-dialogo')) === 'Lettura interrotta', 'copia modificata e illeggibile')
+  assert.match(await testo('#corpo-dialogo'), /danneggiata o incompleta/)
+  await chiudi()
+  await conta(1)
+  assert.match(await testo('.hs-risultato'), /9\.8\.5/)
+  writeFileSync(fileProva, integra)
   const aggiornato = gunzipSync(readFileSync(fileProva)).toString().replaceAll('9.8.5', '9.8.7')
   writeFileSync(fileProva, gzipSync(aggiornato))
   await clic('#rileggi')
   await chiuso()
   await conta(0)
+  assert.doesNotMatch(await testo('#origine'), /Copia invariata/)
   assert.equal(await esegui("document.querySelector('#contenuto input').value"), 'woocommerce 9.8.5 attivo')
   await cerca('woocommerce 9.8.7 attivo')
   await conta(1)
   assert.match(await testo('.hs-risultato'), /9\.8\.7/)
   console.log('OK Ritorno immediato alla ricerca, blocco delle vecchie righe e nuovi risultati dopo la rilettura.')
+  await provaCataloghi({ f, apri, esegui, clic, attendi, vede, evidenzia, testo, accessibilita, chiudi,
+    chiuso, salva, conta, titolo, ctrl, valore, cerca, riposo })
 }
