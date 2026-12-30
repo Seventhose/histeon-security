@@ -1,0 +1,4 @@
+# I dati del campione e la cornice Carta sono controllati byte per byte anche su Windows.
+* text=auto eol=lf
+*.png binary
+*.woff2 binary

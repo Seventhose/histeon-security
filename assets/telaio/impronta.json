@@ -1,0 +1,32 @@
+{
+  "fonte": "builder di Histeon (scripts/telaio-copia.mjs): non modificare questi file, si ricopiano",
+  "tutto": "6c5b101878a5fe6551bb3edd7eb501ade3b13786f49afce48e36a80d4767383d",
+  "file": {
+    "caratteri/bricolage-grotesque-latin-ext-wght-normal.woff2": "a64346ad14f795677589223b8f6466545391cd257cb2f054fc87c08eafe01b3b",
+    "caratteri/bricolage-grotesque-latin-wght-normal.woff2": "183c5d98c55eca732194a0ed8ffa9c41621d573e6ffc95a0117953c9f981ced4",
+    "caratteri/inter-latin-ext-wght-normal.woff2": "8bfb02595f5ea5b0869793008207c2b3cd9f8bebb4760c53f761c23c5d80b110",
+    "caratteri/inter-latin-wght-normal.woff2": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90",
+    "caratteri/LICENSE-bricolage-grotesque.txt": "923f4ddf0fd39f9b7794ab0df7332f3d95dc43e8ad7ec2289d6d9e8491177f51",
+    "caratteri/LICENSE-inter.txt": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+    "conferma.js": "f914021caf3abb298b4e790be36a1e262bdd5976d522d8474a0e21a5593fa22b",
+    "impostazioni.js": "a3996826dcab3bf7a8891160011eac5d84f72f04ff50729b0f8a19aa905d7c8e",
+    "segni/segno-consenso-mono.svg": "4257f1408a15e7948aa305cec914823b0498d719e76334950e05fdd4d4f0d760",
+    "segni/segno-consenso.svg": "be749150b7bbf59a3ada2015c9a0d5eaa3fa25477c338018360edccd6585c1e8",
+    "segni/segno-histeon-mono.svg": "fe62e0f2c4cbddbbef4f6abacb179ffed1eb43b6d640eff046782758505c4e0e",
+    "segni/segno-histeon.svg": "e76d6600638d25fce370f7bf19d7e15e5973564e74410747609c4a59e39c107d",
+    "segni/segno-libri-mono.svg": "0e59ad28f38f09fdc1fc7f0641901d908e1b8ba7890e68767771f4fff6b07a30",
+    "segni/segno-libri.svg": "c0a980f0658fd51e0d52eb751345eac6bc672eb0dc76128f1b37dae1292b79c7",
+    "segni/segno-lingua-mono.svg": "a2b6a5a51880d73301effd85b519cfad9e4bbda36604a5f5b42cb1ddbb16a16e",
+    "segni/segno-lingua.svg": "5920873f6e62bb32419280b91af525ea1038b1adb40ca70730898d87fea1d837",
+    "segni/segno-placet-mono.svg": "f4c10257bf38e2fb97d7cd70468593f5ac1ce3fe916d93f33cafda56a7b86115",
+    "segni/segno-placet.svg": "286f28da0eebec629dea87d02f55644ae8fa8d5ab5dbd2b2b86c63845fa8d068",
+    "segni/segno-publish-mono.svg": "54f884d765c7d7d7fb97b52e8bfe80184d88495e2051e8a06ce5421b06b43e5c",
+    "segni/segno-publish.svg": "864373de9a2b26efb838c2a97b621eeb83d3be673d26749054f12fad4ee06e54",
+    "segni/segno-rivista-mono.svg": "dba81cd8d72dc23a891a66f1ca0f7030bc22b45f1319755e7071204f96e8036b",
+    "segni/segno-rivista.svg": "9a12ce58f4902880c81a460816b66502955af3491c7def4827b143eacd56eee3",
+    "segni/segno-static-mono.svg": "784ac8a57912871ccf707ece4f6d023acb55e9eecb2de074a39adf556f7ec985",
+    "segni/segno-static.svg": "0fb88ce7236802fca83d1df84e39cf71cdf4cf57bc8b45c969d98c2ec9b9f658",
+    "telaio.css": "0d399d466ffb6c24c4e900c2a5520f7770899f183b95255de019b4c514884f1c",
+    "variabili.css": "92ddd64d9c514baed6e1a7025562e1a4fd1889fd633e3773139949d25d8034fa"
+  }
+}

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Histeon Security</title>
+  <link rel="stylesheet" href="../assets/telaio/variabili.css">
+  <link rel="stylesheet" href="../assets/telaio/telaio.css">
+  <link rel="stylesheet" href="security.css">
+  <script type="module" src="vista.mjs"></script>
+</head>
+<body class="xb-telaio hs" data-xb-filo="security">
+  <header class="hs-barra">
+    <div class="hs-barra__interno hs-area">
+      <div class="hs-marchio"><img src="../assets/segno-security.svg" alt="" width="36" height="36">Histeon Security</div>
+      <nav aria-label="Sezioni" class="hs-nav">
+        <button type="button" class="xb-nav__tab" data-vista="panoramica" aria-current="page">Panoramica</button>
+        <button type="button" class="xb-nav__tab" data-vista="inventario">Inventario</button>
+        <button type="button" class="xb-nav__tab" data-vista="avvisi">Avvisi</button>
+        <button type="button" class="xb-nav__tab" data-vista="confronto">Confronto</button>
+        <button type="button" class="xb-nav__tab" data-vista="siti">Siti</button>
+      </nav>
+      <div class="hs-barra__fine">
+        <span class="hs-sola" id="sola">Sola lettura</span>
+        <button class="hs-icona" id="guida" type="button" aria-label="Guida a Histeon Security" title="Guida"></button>
+      </div>
+    </div>
+  </header>
+  <main class="hs-area hs-corpo">
+    <div class="hs-testa">
+      <div class="hs-testa__testo">
+        <div class="hs-testa__titolo"><h1 id="titolo" tabindex="-1">Histeon Security</h1><span id="etichetta" class="xb-pill is-filo" hidden></span></div>
+        <p id="origine" class="xb-muted" role="status"></p>
+      </div>
+      <div class="hs-comandi">
+        <button id="rileggi" type="button" class="xb-btn hs-quadro" title="Rileggi l’origine" aria-label="Rileggi l’origine" hidden></button>
+        <button id="rapporto" type="button" class="xb-btn">Rapporto</button>
+        <button id="esporta" type="button" class="xb-btn">Esporta JSON</button>
+        <button id="apri" type="button" class="xb-btn xb-btn--filo">Apri inventario</button>
+      </div>
+    </div>
+    <div id="nota" class="hs-nota" hidden></div>
+    <div id="contenuto"></div>
+    <aside class="hs-limite" aria-label="Limiti della verifica">
+      <span class="hs-limite__simbolo" id="limite-icona"></span>
+      <div><strong>20 avvisi storici</strong><p>Il confronto riguarda solo questo campione. Nessun aggiornamento o blocco viene applicato al sito.</p></div>
+      <button type="button" class="hs-link" id="spiega">Come funziona</button>
+    </aside>
+  </main>
+  <dialog id="dialogo" class="hs-dialogo" aria-labelledby="titolo-dialogo">
+    <div class="hs-dialogo__testa">
+      <h2 id="titolo-dialogo"></h2>
+      <button type="button" class="hs-icona" id="chiudi" aria-label="Chiudi"></button>
+    </div>
+    <div id="corpo-dialogo" class="hs-dialogo__corpo"></div>
+    <div role="status" id="risposta" class="hs-risposta"></div>
+  </dialog>
+  <div role="status" aria-live="polite" class="hs-toast" id="messaggio" hidden></div>
+</body>
+</html>

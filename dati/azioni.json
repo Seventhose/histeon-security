@@ -1,0 +1,8 @@
+{
+  "account": "Accertare l’integrità di account e sessioni per accessi anomali, escalation di privilegi o cambio delle password altrui.",
+  "iscrizioni": "Rivedere i ruoli attribuiti ai nuovi iscritti. Valutare la moderazione delle sole nuove registrazioni.",
+  "file": "Verificare i file ricevuti. Valutare in laboratorio la sospensione della sola funzione facoltativa di caricamento.",
+  "archivi": "Controllare l’accesso agli archivi, alle copie di sicurezza e ai report esportati.",
+  "ordini": "Verificare la riservatezza degli ordini dei clienti, anche ospiti.",
+  "astieni": "I dati non giustificano nessuna delle cinque misure specifiche. Rimettere la decisione al responsabile."
+}

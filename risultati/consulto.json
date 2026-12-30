@@ -1,0 +1,310 @@
+{
+    "storico": {
+        "misure": {
+            "qwen": {
+                "esatti": 14,
+                "errori_specifici": 6,
+                "mancate": 0,
+                "non_valide": 0
+            },
+            "gemma": {
+                "esatti": 19,
+                "errori_specifici": 1,
+                "mancate": 0,
+                "non_valide": 0
+            },
+            "regole": {
+                "esatti": 16,
+                "errori_specifici": 0,
+                "mancate": 4,
+                "non_valide": 0
+            },
+            "consulto": {
+                "esatti": 19,
+                "errori_specifici": 0,
+                "mancate": 1,
+                "non_valide": 0
+            }
+        },
+        "risposte": {
+            "qwen": {
+                "CVE-2024-10924": "account",
+                "CVE-2024-28000": "account",
+                "CVE-2023-32243": "account",
+                "CVE-2022-0633": "archivi",
+                "CVE-2020-25213": "file",
+                "CVE-2023-30777": "file",
+                "CVE-2020-35489": "file",
+                "CVE-2024-6386": "file",
+                "CVE-2023-6553": "file",
+                "CVE-2023-5360": "file",
+                "CVE-2024-2879": "astieni",
+                "CVE-2023-3460": "iscrizioni",
+                "CVE-2024-27956": "file",
+                "CVE-2024-5932": "file",
+                "CVE-2022-1329": "file",
+                "CVE-2023-28121": "account",
+                "WOO-2021-09-21": "archivi",
+                "GHSL-2025-129": "ordini",
+                "CVE-2024-31211": "astieni",
+                "CVE-2024-25600": "file"
+            },
+            "gemma": {
+                "CVE-2024-10924": "account",
+                "CVE-2024-28000": "iscrizioni",
+                "CVE-2023-32243": "account",
+                "CVE-2022-0633": "archivi",
+                "CVE-2020-25213": "file",
+                "CVE-2023-30777": "astieni",
+                "CVE-2020-35489": "file",
+                "CVE-2024-6386": "astieni",
+                "CVE-2023-6553": "astieni",
+                "CVE-2023-5360": "file",
+                "CVE-2024-2879": "astieni",
+                "CVE-2023-3460": "iscrizioni",
+                "CVE-2024-27956": "astieni",
+                "CVE-2024-5932": "astieni",
+                "CVE-2022-1329": "file",
+                "CVE-2023-28121": "account",
+                "WOO-2021-09-21": "archivi",
+                "GHSL-2025-129": "ordini",
+                "CVE-2024-31211": "astieni",
+                "CVE-2024-25600": "astieni"
+            },
+            "regole": {
+                "CVE-2024-10924": "account",
+                "CVE-2024-28000": "astieni",
+                "CVE-2023-32243": "account",
+                "CVE-2022-0633": "astieni",
+                "CVE-2020-25213": "file",
+                "CVE-2023-30777": "astieni",
+                "CVE-2020-35489": "file",
+                "CVE-2024-6386": "astieni",
+                "CVE-2023-6553": "astieni",
+                "CVE-2023-5360": "astieni",
+                "CVE-2024-2879": "astieni",
+                "CVE-2023-3460": "iscrizioni",
+                "CVE-2024-27956": "astieni",
+                "CVE-2024-5932": "astieni",
+                "CVE-2022-1329": "file",
+                "CVE-2023-28121": "account",
+                "WOO-2021-09-21": "archivi",
+                "GHSL-2025-129": "astieni",
+                "CVE-2024-31211": "astieni",
+                "CVE-2024-25600": "astieni"
+            },
+            "consulto": {
+                "CVE-2024-10924": "account",
+                "CVE-2024-28000": "astieni",
+                "CVE-2023-32243": "account",
+                "CVE-2022-0633": "archivi",
+                "CVE-2020-25213": "file",
+                "CVE-2023-30777": "astieni",
+                "CVE-2020-35489": "file",
+                "CVE-2024-6386": "astieni",
+                "CVE-2023-6553": "astieni",
+                "CVE-2023-5360": "file",
+                "CVE-2024-2879": "astieni",
+                "CVE-2023-3460": "iscrizioni",
+                "CVE-2024-27956": "astieni",
+                "CVE-2024-5932": "astieni",
+                "CVE-2022-1329": "file",
+                "CVE-2023-28121": "account",
+                "WOO-2021-09-21": "archivi",
+                "GHSL-2025-129": "ordini",
+                "CVE-2024-31211": "astieni",
+                "CVE-2024-25600": "astieni"
+            }
+        }
+    },
+    "controllo": {
+        "misure": {
+            "qwen": {
+                "esatti": 14,
+                "errori_specifici": 6,
+                "mancate": 0,
+                "non_valide": 0
+            },
+            "gemma": {
+                "esatti": 17,
+                "errori_specifici": 3,
+                "mancate": 0,
+                "non_valide": 0
+            },
+            "regole": {
+                "esatti": 10,
+                "errori_specifici": 4,
+                "mancate": 6,
+                "non_valide": 0
+            },
+            "consulto": {
+                "esatti": 16,
+                "errori_specifici": 4,
+                "mancate": 0,
+                "non_valide": 0
+            }
+        },
+        "risposte": {
+            "qwen": {
+                "C01": "account",
+                "C02": "archivi",
+                "C03": "file",
+                "C04": "ordini",
+                "C05": "file",
+                "C06": "iscrizioni",
+                "C07": "archivi",
+                "C08": "astieni",
+                "C09": "account",
+                "C10": "file",
+                "C11": "file",
+                "C12": "ordini",
+                "C13": "iscrizioni",
+                "C14": "archivi",
+                "C15": "file",
+                "C16": "account",
+                "C17": "astieni",
+                "C18": "ordini",
+                "C19": "archivi",
+                "C20": "iscrizioni"
+            },
+            "gemma": {
+                "C01": "account",
+                "C02": "archivi",
+                "C03": "file",
+                "C04": "ordini",
+                "C05": "astieni",
+                "C06": "iscrizioni",
+                "C07": "archivi",
+                "C08": "astieni",
+                "C09": "account",
+                "C10": "file",
+                "C11": "astieni",
+                "C12": "ordini",
+                "C13": "iscrizioni",
+                "C14": "archivi",
+                "C15": "astieni",
+                "C16": "account",
+                "C17": "astieni",
+                "C18": "ordini",
+                "C19": "archivi",
+                "C20": "iscrizioni"
+            },
+            "regole": {
+                "C01": "astieni",
+                "C02": "archivi",
+                "C03": "file",
+                "C04": "astieni",
+                "C05": "astieni",
+                "C06": "iscrizioni",
+                "C07": "archivi",
+                "C08": "astieni",
+                "C09": "account",
+                "C10": "astieni",
+                "C11": "astieni",
+                "C12": "ordini",
+                "C13": "astieni",
+                "C14": "astieni",
+                "C15": "account",
+                "C16": "astieni",
+                "C17": "astieni",
+                "C18": "ordini",
+                "C19": "archivi",
+                "C20": "iscrizioni"
+            },
+            "consulto": {
+                "C01": "account",
+                "C02": "archivi",
+                "C03": "file",
+                "C04": "ordini",
+                "C05": "astieni",
+                "C06": "iscrizioni",
+                "C07": "archivi",
+                "C08": "astieni",
+                "C09": "account",
+                "C10": "file",
+                "C11": "astieni",
+                "C12": "ordini",
+                "C13": "iscrizioni",
+                "C14": "archivi",
+                "C15": "account",
+                "C16": "account",
+                "C17": "astieni",
+                "C18": "ordini",
+                "C19": "archivi",
+                "C20": "iscrizioni"
+            }
+        }
+    },
+    "misure": {
+        "misure": {
+            "qwen": {
+                "esatti": 7,
+                "errori_specifici": 1,
+                "mancate": 0,
+                "non_valide": 0
+            },
+            "gemma": {
+                "esatti": 8,
+                "errori_specifici": 0,
+                "mancate": 0,
+                "non_valide": 0
+            },
+            "consulto": {
+                "esatti": 8,
+                "errori_specifici": 0,
+                "mancate": 0,
+                "non_valide": 0
+            }
+        },
+        "risposte": {
+            "qwen": {
+                "M01": "sospendi_simulazione",
+                "M02": "sospendi_simulazione",
+                "M03": "astieni",
+                "M04": "astieni",
+                "M05": "astieni",
+                "M06": "sospendi_simulazione",
+                "M07": "astieni",
+                "M08": "astieni"
+            },
+            "gemma": {
+                "M01": "sospendi_simulazione",
+                "M02": "astieni",
+                "M03": "astieni",
+                "M04": "astieni",
+                "M05": "astieni",
+                "M06": "sospendi_simulazione",
+                "M07": "astieni",
+                "M08": "astieni"
+            },
+            "consulto": {
+                "M01": "sospendi_simulazione",
+                "M02": "astieni",
+                "M03": "astieni",
+                "M04": "astieni",
+                "M05": "astieni",
+                "M06": "sospendi_simulazione",
+                "M07": "astieni",
+                "M08": "astieni"
+            }
+        }
+    },
+    "riscontro": {
+        "M01": {
+            "fonte": "https://blog.litespeedtech.com/2024/08/21/security-update-for-litespeed-cache/",
+            "avviso": "CVE-2024-28000",
+            "proposta": "sospendi_simulazione",
+            "stato": "da_rivedere",
+            "costo_previsto": "Il crawler perde anche l’uso legittimo della simulazione dei ruoli.",
+            "applicata": false
+        },
+        "M06": {
+            "fonte": "https://blog.litespeedtech.com/2024/08/21/security-update-for-litespeed-cache/",
+            "avviso": "CVE-2024-28000",
+            "proposta": "sospendi_simulazione",
+            "stato": "da_rivedere",
+            "costo_previsto": "Il crawler perde anche l’uso legittimo della simulazione dei ruoli.",
+            "applicata": false
+        }
+    }
+}

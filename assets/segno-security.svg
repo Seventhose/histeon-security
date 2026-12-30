@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
+  <title id="t">Histeon Security</title>
+  <rect width="64" height="64" rx="15" fill="#171a33"/>
+  <path d="M16 12V52M48 12V52" fill="none" stroke="#f3ece1" stroke-width="6" stroke-linecap="round"/>
+  <path d="M32 17Q37 21 43 22V31Q43 40 32 47Q21 40 21 31V22Q27 21 32 17Z" fill="#57d8ed"/>
+  <path d="M32 29V35" stroke="#171a33" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="32" cy="29" r="3.5" fill="#171a33"/>
+</svg>

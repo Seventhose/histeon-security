@@ -1,0 +1,21 @@
+# Comandi eseguibili anche singolarmente dalla radice dei sorgenti.
+[[suite]]
+nome = "segreti"
+livello = "rapida"
+comando = "bash scripts/secret-scan.sh"
+
+[[suite]]
+nome = "strumenti"
+livello = "rapida"
+comando = "npm test"
+
+[[suite]]
+nome = "connettore"
+livello = "media"
+comando = "php -n -l connettore/rileva.php && node test/motore.mjs && node test/fonti.mjs"
+
+[[suite]]
+nome = "limiti"
+livello = "piena"
+comando = "bash scripts/prova-limiti.sh --estesa"
+minuti = 3

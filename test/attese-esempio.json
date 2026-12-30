@@ -1,0 +1,225 @@
+{
+  "inventario": {
+    "completo": true,
+    "componenti": [
+      {
+        "tipo": "core",
+        "slug": "wordpress",
+        "attivo": true,
+        "versione": "6.4.2"
+      },
+      {
+        "tipo": "plugin",
+        "slug": "woocommerce",
+        "attivo": true,
+        "versione": "9.8.5"
+      },
+      {
+        "tipo": "plugin",
+        "slug": "advanced-custom-fields",
+        "attivo": true,
+        "versione": "5.12.6"
+      },
+      {
+        "tipo": "plugin",
+        "slug": "updraftplus",
+        "attivo": true,
+        "versione": "1.22.1"
+      },
+      {
+        "tipo": "plugin",
+        "slug": "contact-form-7",
+        "attivo": false,
+        "versione": "5.3.1"
+      },
+      {
+        "tipo": "tema",
+        "slug": "bricks",
+        "attivo": true,
+        "versione": "1.9.6.1"
+      }
+    ]
+  },
+  "esiti": [
+    {
+      "id": "CVE-2024-10924",
+      "nome": "Really Simple Security",
+      "stato": "assente",
+      "passo": "Componente non presente nell’inventario dichiarato completo.",
+      "proposta_da_rivedere": null,
+      "origine": null,
+      "fonte": "https://www.cve.org/CVERecord?id=CVE-2024-10924"
+    },
+    {
+      "id": "CVE-2024-28000",
+      "nome": "LiteSpeed Cache",
+      "stato": "assente",
+      "passo": "Componente non presente nell’inventario dichiarato completo.",
+      "proposta_da_rivedere": null,
+      "origine": null,
+      "fonte": "https://www.cve.org/CVERecord?id=CVE-2024-28000"
+    },
+    {
+      "id": "CVE-2023-32243",
+      "nome": "Essential Addons for Elementor",
+      "stato": "assente",
+      "passo": "Componente non presente nell’inventario dichiarato completo.",
+      "proposta_da_rivedere": null,
+      "origine": null,
+      "fonte": "https://www.cve.org/CVERecord?id=CVE-2023-32243"
+    },
+    {
+      "id": "CVE-2022-0633",
+      "nome": "UpdraftPlus",
+      "stato": "incerta",
+      "passo": "Verificare identificatore, versione, stato e requisiti prima di decidere.",
+      "proposta_da_rivedere": null,
+      "origine": null,
+      "fonte": "https://www.cve.org/CVERecord?id=CVE-2022-0633"
+    },
+    {
+      "id": "CVE-2020-25213",
+      "nome": "File Manager",
+      "stato": "assente",
+      "passo": "Componente non presente nell’inventario dichiarato completo.",
+      "proposta_da_rivedere": null,
+      "origine": null,
+      "fonte": "https://www.cve.org/CVERecord?id=CVE-2020-25213"
+    },
+    {
+      "id": "CVE-2023-30777",
+      "nome": "Advanced Custom Fields",
+      "stato": "esclusa",
+      "passo": "Fuori intervallo per questo singolo avviso.",
+      "proposta_da_rivedere": null,
+      "origine": null,
+      "fonte": "https://www.advancedcustomfields.com/blog/acf-6-1-6/"
+    },
+    {
+      "id": "CVE-2020-35489",
+      "nome": "Contact Form 7",
+      "stato": "inattiva",
+      "passo": "Componente inattivo nel ramo interessato. Aggiornarlo o valutarne la rimozione.",
+      "proposta_da_rivedere": null,
+      "origine": null,
+      "fonte": "https://contactform7.com/2020/12/17/contact-form-7-532/"
+    },
+    {
+      "id": "CVE-2024-6386",
+      "nome": "WPML Multilingual CMS",
+      "stato": "assente",
+      "passo": "Componente non presente nell’inventario dichiarato completo.",
+      "proposta_da_rivedere": null,
+      "origine": null,
+      "fonte": "https://www.cve.org/CVERecord?id=CVE-2024-6386"
+    },
+    {
+      "id": "CVE-2023-6553",
+      "nome": "Backup Migration",
+      "stato": "assente",
+      "passo": "Componente non presente nell’inventario dichiarato completo.",
+      "proposta_da_rivedere": null,
+      "origine": null,
+      "fonte": "https://www.cve.org/CVERecord?id=CVE-2023-6553"
+    },
+    {
+      "id": "CVE-2023-5360",
+      "nome": "Royal Elementor Addons",
+      "stato": "assente",
+      "passo": "Componente non presente nell’inventario dichiarato completo.",
+      "proposta_da_rivedere": null,
+      "origine": null,
+      "fonte": "https://www.cve.org/CVERecord?id=CVE-2023-5360"
+    },
+    {
+      "id": "CVE-2024-2879",
+      "nome": "LayerSlider",
+      "stato": "assente",
+      "passo": "Componente non presente nell’inventario dichiarato completo.",
+      "proposta_da_rivedere": null,
+      "origine": null,
+      "fonte": "https://www.cve.org/CVERecord?id=CVE-2024-2879"
+    },
+    {
+      "id": "CVE-2023-3460",
+      "nome": "Ultimate Member",
+      "stato": "assente",
+      "passo": "Componente non presente nell’inventario dichiarato completo.",
+      "proposta_da_rivedere": null,
+      "origine": null,
+      "fonte": "https://www.cve.org/CVERecord?id=CVE-2023-3460"
+    },
+    {
+      "id": "CVE-2024-27956",
+      "nome": "WordPress Automatic",
+      "stato": "assente",
+      "passo": "Componente non presente nell’inventario dichiarato completo.",
+      "proposta_da_rivedere": null,
+      "origine": null,
+      "fonte": "https://www.cve.org/CVERecord?id=CVE-2024-27956"
+    },
+    {
+      "id": "CVE-2024-5932",
+      "nome": "GiveWP",
+      "stato": "assente",
+      "passo": "Componente non presente nell’inventario dichiarato completo.",
+      "proposta_da_rivedere": null,
+      "origine": null,
+      "fonte": "https://www.cve.org/CVERecord?id=CVE-2024-5932"
+    },
+    {
+      "id": "CVE-2022-1329",
+      "nome": "Elementor Website Builder",
+      "stato": "assente",
+      "passo": "Componente non presente nell’inventario dichiarato completo.",
+      "proposta_da_rivedere": null,
+      "origine": null,
+      "fonte": "https://www.cve.org/CVERecord?id=CVE-2022-1329"
+    },
+    {
+      "id": "CVE-2023-28121",
+      "nome": "WooPayments",
+      "stato": "assente",
+      "passo": "Componente non presente nell’inventario dichiarato completo.",
+      "proposta_da_rivedere": null,
+      "origine": null,
+      "fonte": "https://developer.woocommerce.com/2023/03/23/critical-vulnerability-detected-in-woocommerce-payments-what-you-need-to-know/"
+    },
+    {
+      "id": "WOO-2021-09-21",
+      "nome": "WooCommerce",
+      "stato": "esclusa",
+      "passo": "Fuori intervallo per questo singolo avviso.",
+      "proposta_da_rivedere": null,
+      "origine": null,
+      "fonte": "https://developer.woocommerce.com/2021/09/22/important-security-patch-released-in-woocommerce/"
+    },
+    {
+      "id": "GHSL-2025-129",
+      "nome": "WooCommerce",
+      "stato": "interessata",
+      "passo": "Verificare subito il bollettino e aggiornare alla versione supportata.",
+      "proposta_da_rivedere": "ordini",
+      "origine": "consulto",
+      "fonte": "https://developer.woocommerce.com/2025/12/22/store-api-vulnerability-patched-in-woocommerce-8-1/"
+    },
+    {
+      "id": "CVE-2024-31211",
+      "nome": "WordPress",
+      "stato": "esclusa",
+      "passo": "Fuori intervallo per questo singolo avviso.",
+      "proposta_da_rivedere": null,
+      "origine": null,
+      "fonte": "https://github.com/WordPress/wordpress-develop/security/advisories/GHSA-m257-q4m5-j653"
+    },
+    {
+      "id": "CVE-2024-25600",
+      "nome": "Bricks",
+      "stato": "esclusa",
+      "passo": "Fuori intervallo per questo singolo avviso.",
+      "proposta_da_rivedere": null,
+      "origine": null,
+      "fonte": "https://bricksbuilder.io/release/bricks-1-9-6-1/"
+    }
+  ]
+}

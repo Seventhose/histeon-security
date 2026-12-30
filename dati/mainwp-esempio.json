@@ -1,0 +1,33 @@
+{
+  "wpversion": "6.4.2",
+  "plugins": [
+    {
+      "slug": "woocommerce/woocommerce.php",
+      "version": "9.8.5",
+      "active": 1
+    },
+    {
+      "slug": "advanced-custom-fields/acf.php",
+      "version": "5.12.6",
+      "active": 1
+    },
+    {
+      "slug": "updraftplus/updraftplus.php",
+      "version": "1.22.1",
+      "active": 1
+    },
+    {
+      "slug": "contact-form-7/wp-contact-form-7.php",
+      "version": "5.3.1",
+      "active": 0
+    }
+  ],
+  "themes": [
+    {
+      "slug": "bricks",
+      "version": "1.9.6.1",
+      "active": 0,
+      "parent_active": 1
+    }
+  ]
+}

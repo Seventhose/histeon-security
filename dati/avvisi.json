@@ -1,0 +1,347 @@
+[
+  {
+    "id": "CVE-2024-10924",
+    "tipo": "plugin",
+    "slug": "really-simple-ssl",
+    "nome": "Really Simple Security",
+    "sintesi": "Un difetto permette accessi con l’identità di altri utenti, compresi gli amministratori. È necessario che sia attiva l’autenticazione a due fattori del componente.",
+    "fascia": {
+      "da": "9.0.0",
+      "limite": "9.1.1.1",
+      "incluso": true
+    },
+    "requisito": "secondo_fattore",
+    "fonte": "https://www.cve.org/CVERecord?id=CVE-2024-10924"
+  },
+  {
+    "id": "CVE-2024-28000",
+    "tipo": "plugin",
+    "slug": "litespeed-cache",
+    "nome": "LiteSpeed Cache",
+    "sintesi": "L’assegnazione errata dei privilegi può conferire poteri amministrativi anche a un visitatore privo di credenziali.",
+    "fascia": {
+      "da": null,
+      "limite": "6.3.0.1",
+      "incluso": true
+    },
+    "requisito": null,
+    "fonte": "https://www.cve.org/CVERecord?id=CVE-2024-28000"
+  },
+  {
+    "id": "CVE-2023-32243",
+    "tipo": "plugin",
+    "slug": "essential-addons-for-elementor-lite",
+    "nome": "Essential Addons for Elementor",
+    "sintesi": "Un difetto nella gestione del recupero delle password espone gli account esistenti a modifiche da parte di terzi.",
+    "fascia": {
+      "da": "5.4.0",
+      "limite": "5.7.1",
+      "incluso": true
+    },
+    "requisito": null,
+    "fonte": "https://www.cve.org/CVERecord?id=CVE-2023-32243"
+  },
+  {
+    "id": "CVE-2022-0633",
+    "tipo": "plugin",
+    "slug": "updraftplus",
+    "nome": "UpdraftPlus",
+    "sintesi": "Un utente registrato, anche semplice sottoscrittore, potrebbe ottenere una copia di sicurezza senza esserne autorizzato.",
+    "fascia": {
+      "edizioni": {
+        "free": {
+          "da": null,
+          "limite": "1.22.3",
+          "incluso": false
+        },
+        "premium": {
+          "da": null,
+          "limite": "2.22.3",
+          "incluso": false
+        }
+      }
+    },
+    "requisito": null,
+    "fonte": "https://www.cve.org/CVERecord?id=CVE-2022-0633"
+  },
+  {
+    "id": "CVE-2020-25213",
+    "tipo": "plugin",
+    "slug": "wp-file-manager",
+    "nome": "File Manager",
+    "sintesi": "Il gestore dei file può accettare da visitatori anonimi il caricamento di file non consentiti, con conseguenze gravi per il sito.",
+    "fascia": {
+      "da": null,
+      "limite": "6.9",
+      "incluso": false
+    },
+    "requisito": null,
+    "fonte": "https://www.cve.org/CVERecord?id=CVE-2020-25213"
+  },
+  {
+    "id": "CVE-2023-30777",
+    "tipo": "plugin",
+    "slug": "advanced-custom-fields",
+    "nome": "Advanced Custom Fields",
+    "sintesi": "Un problema di script riflesso interessa le pagine di amministrazione dei campi personalizzati. Il produttore ha pubblicato una correzione anche per il ramo precedente.",
+    "fascia": {
+      "intervalli": [
+        {
+          "da": null,
+          "limite": "5.12.6",
+          "incluso": false
+        },
+        {
+          "da": "6.0",
+          "limite": "6.1.5",
+          "incluso": true
+        }
+      ]
+    },
+    "requisito": null,
+    "fonte": "https://www.advancedcustomfields.com/blog/acf-6-1-6/"
+  },
+  {
+    "id": "CVE-2020-35489",
+    "tipo": "plugin",
+    "slug": "contact-form-7",
+    "nome": "Contact Form 7",
+    "sintesi": "I moduli con allegati potrebbero accettare file di tipo non consentito inviati attraverso il sito.",
+    "fascia": {
+      "da": null,
+      "limite": "5.3.2",
+      "incluso": false
+    },
+    "requisito": null,
+    "fonte": "https://contactform7.com/2020/12/17/contact-form-7-532/"
+  },
+  {
+    "id": "CVE-2024-6386",
+    "tipo": "plugin",
+    "slug": "sitepress-multilingual-cms",
+    "nome": "WPML Multilingual CMS",
+    "sintesi": "Una persona con facoltà di contribuire ai contenuti potrebbe provocare l’esecuzione di codice nel sistema dei modelli di traduzione.",
+    "fascia": {
+      "da": null,
+      "limite": "4.6.12",
+      "incluso": true
+    },
+    "requisito": null,
+    "fonte": "https://www.cve.org/CVERecord?id=CVE-2024-6386"
+  },
+  {
+    "id": "CVE-2023-6553",
+    "tipo": "plugin",
+    "slug": "backup-backup",
+    "nome": "Backup Migration",
+    "sintesi": "Un difetto nella funzione di migrazione può provocare esecuzione di codice sul server. L’avviso riguarda l’elaborazione della richiesta.",
+    "fascia": {
+      "da": null,
+      "limite": "1.3.7",
+      "incluso": true
+    },
+    "requisito": null,
+    "fonte": "https://www.cve.org/CVERecord?id=CVE-2023-6553"
+  },
+  {
+    "id": "CVE-2023-5360",
+    "tipo": "plugin",
+    "slug": "royal-elementor-addons",
+    "nome": "Royal Elementor Addons",
+    "sintesi": "Un controllo incompleto sui file in ingresso può consentire a visitatori anonimi di depositare sul sito elementi pericolosi.",
+    "fascia": {
+      "da": null,
+      "limite": "1.3.79",
+      "incluso": false
+    },
+    "requisito": null,
+    "fonte": "https://www.cve.org/CVERecord?id=CVE-2023-5360"
+  },
+  {
+    "id": "CVE-2024-2879",
+    "tipo": "plugin",
+    "slug": "layerslider",
+    "nome": "LayerSlider",
+    "sintesi": "Il problema riguarda l’interazione con la banca dati durante la visualizzazione di contenuti a comparsa. È stata segnalata una possibile iniezione SQL.",
+    "fascia": {
+      "da": "7.9.11",
+      "limite": "7.10.0",
+      "incluso": true
+    },
+    "requisito": null,
+    "fonte": "https://www.cve.org/CVERecord?id=CVE-2024-2879"
+  },
+  {
+    "id": "CVE-2023-3460",
+    "tipo": "plugin",
+    "slug": "ultimate-member",
+    "nome": "Ultimate Member",
+    "sintesi": "La creazione di nuovi profili può attribuire ai visitatori ruoli superiori a quelli consentiti in fase di iscrizione.",
+    "fascia": {
+      "da": null,
+      "limite": "2.6.7",
+      "incluso": false
+    },
+    "requisito": null,
+    "fonte": "https://www.cve.org/CVERecord?id=CVE-2023-3460"
+  },
+  {
+    "id": "CVE-2024-27956",
+    "tipo": "plugin",
+    "slug": "wp-automatic",
+    "nome": "WordPress Automatic",
+    "sintesi": "Il componente di pubblicazione automatica presenta una vulnerabilità di iniezione SQL. È disponibile una correzione del fornitore.",
+    "fascia": {
+      "da": null,
+      "limite": "3.92.0",
+      "incluso": true
+    },
+    "requisito": null,
+    "fonte": "https://www.cve.org/CVERecord?id=CVE-2024-27956"
+  },
+  {
+    "id": "CVE-2024-5932",
+    "tipo": "plugin",
+    "slug": "give",
+    "nome": "GiveWP",
+    "sintesi": "Nella gestione delle donazioni un errore nella deserializzazione di oggetti può compromettere il server. Il bollettino non indica una misura temporanea mirata.",
+    "fascia": {
+      "da": null,
+      "limite": "3.14.1",
+      "incluso": true
+    },
+    "requisito": null,
+    "fonte": "https://www.cve.org/CVERecord?id=CVE-2024-5932"
+  },
+  {
+    "id": "CVE-2022-1329",
+    "tipo": "plugin",
+    "slug": "elementor",
+    "nome": "Elementor Website Builder",
+    "sintesi": "Controlli insufficienti nella procedura iniziale consentono a utenti con privilegi limitati di modificare il sito e caricare file non consentiti.",
+    "fascia": {
+      "da": "3.6.0",
+      "limite": "3.6.2",
+      "incluso": true
+    },
+    "requisito": null,
+    "fonte": "https://www.cve.org/CVERecord?id=CVE-2022-1329"
+  },
+  {
+    "id": "CVE-2023-28121",
+    "tipo": "plugin",
+    "slug": "woocommerce-payments",
+    "nome": "WooPayments",
+    "sintesi": "Il problema nei pagamenti può consentire l’accesso non autorizzato all’amministrazione. Il produttore consiglia di cercare eventuali amministratori inattesi dopo l’aggiornamento.",
+    "fascia": {
+      "rami": [
+        "4.8.2",
+        "4.9.1",
+        "5.0.4",
+        "5.1.3",
+        "5.2.2",
+        "5.3.1",
+        "5.4.1",
+        "5.5.2",
+        "5.6.2"
+      ]
+    },
+    "requisito": null,
+    "fonte": "https://developer.woocommerce.com/2023/03/23/critical-vulnerability-detected-in-woocommerce-payments-what-you-need-to-know/"
+  },
+  {
+    "id": "WOO-2021-09-21",
+    "tipo": "plugin",
+    "slug": "woocommerce",
+    "nome": "WooCommerce",
+    "sintesi": "La configurazione del server può esporre al pubblico i report di analisi esportati. È consigliato controllare anche la visibilità dell’elenco delle cartelle.",
+    "fascia": {
+      "rami": [
+        "4.0.3",
+        "4.1.3",
+        "4.2.4",
+        "4.3.5",
+        "4.4.3",
+        "4.5.4",
+        "4.6.4",
+        "4.7.3",
+        "4.8.2",
+        "4.9.4",
+        "5.0.2",
+        "5.1.2",
+        "5.2.4",
+        "5.3.2",
+        "5.4.3",
+        "5.5.3",
+        "5.6.1"
+      ]
+    },
+    "requisito": null,
+    "fonte": "https://developer.woocommerce.com/2021/09/22/important-security-patch-released-in-woocommerce/"
+  },
+  {
+    "id": "GHSL-2025-129",
+    "tipo": "plugin",
+    "slug": "woocommerce",
+    "nome": "WooCommerce",
+    "sintesi": "Un cliente identificato potrebbe consultare informazioni sugli acquisti di chi ha completato il pagamento come ospite, inclusi indirizzi e recapiti.",
+    "fascia": {
+      "rami": [
+        "8.1.3",
+        "8.2.4",
+        "8.3.3",
+        "8.4.2",
+        "8.5.4",
+        "8.6.3",
+        "8.7.2",
+        "8.8.6",
+        "8.9.4",
+        "9.0.3",
+        "9.1.5",
+        "9.2.4",
+        "9.3.5",
+        "9.4.4",
+        "9.5.3",
+        "9.6.3",
+        "9.7.2",
+        "9.8.6",
+        "9.9.6",
+        "10.0.5",
+        "10.1.3",
+        "10.2.3",
+        "10.3.7",
+        "10.4.3"
+      ]
+    },
+    "requisito": null,
+    "fonte": "https://developer.woocommerce.com/2025/12/22/store-api-vulnerability-patched-in-woocommerce-8-1/"
+  },
+  {
+    "id": "CVE-2024-31211",
+    "tipo": "core",
+    "slug": "wordpress",
+    "nome": "WordPress",
+    "sintesi": "Una debolezza nella gestione di oggetti del parser HTML può avere conseguenze gravi assieme a un difetto aggiuntivo presente sul sito.",
+    "fascia": {
+      "da": "6.4.0",
+      "limite": "6.4.2",
+      "incluso": false
+    },
+    "requisito": null,
+    "fonte": "https://github.com/WordPress/wordpress-develop/security/advisories/GHSA-m257-q4m5-j653"
+  },
+  {
+    "id": "CVE-2024-25600",
+    "tipo": "tema",
+    "slug": "bricks",
+    "nome": "Bricks",
+    "sintesi": "Il tema presenta un difetto che può portare all’esecuzione di codice senza autenticazione. Il fornitore raccomanda l’aggiornamento immediato.",
+    "fascia": {
+      "da": null,
+      "limite": "1.9.6",
+      "incluso": true
+    },
+    "requisito": null,
+    "fonte": "https://bricksbuilder.io/release/bricks-1-9-6-1/"
+  }
+]
