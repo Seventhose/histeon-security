@@ -8,7 +8,7 @@ import { creaCopia } from './carico-dati.mjs'
 import { daEsempio } from '../fonti/catalogo.mjs'
 import { esempi } from '../scripts/pc-esempi.mjs'
 
-export async function caricoFinestra({ f, apri, esegui, clic, attendi, vede, mostra, testo, accessibilita, chiudi, premi }) {
+export async function caricoFinestra({ f, apri, esegui, clic, attendi, vede, mostra, testo, accessibilita, chiudi, premi, salva }) {
   const chiuso = () => attendi(() => esegui("!document.querySelector('dialog').open"), 'fine dialogo')
   const titolo = s => attendi(async () => (await testo('#titolo')) === s, s)
   const ctrl = keyCode => {
@@ -20,7 +20,6 @@ export async function caricoFinestra({ f, apri, esegui, clic, attendi, vede, mos
     [selettore, valore, evento].map(v => JSON.stringify(v)).join(',') + ")")
   const cerca = testo => valore('#contenuto input', testo, 'input')
   const conta = n => attendi(async () => (await testo('.hs-pannello [role="status"]')).startsWith(n + ' di '), 'risultati ' + n)
-  const attendiFile = nome => attendi(() => existsSync(nome) && readFileSync(nome).length > 0, 'nuovo rapporto')
   const evidenzia = async nome => {
     assert.equal(await esegui("Array.from(document.querySelectorAll('#contenuto button, #contenuto .hs-riga, .hs-comandi')).every(el => el.scrollWidth <= el.clientWidth + 2)"), true, 'Contenuti ' + nome)
     await mostra(nome)
@@ -72,9 +71,7 @@ export async function caricoFinestra({ f, apri, esegui, clic, attendi, vede, mos
   const file = '/scratch/rapporto.txt'
   let uscita = file
   dialog.showSaveDialog = async () => ({ canceled: false, filePath: uscita })
-  await clic('#rapporto')
-  await attendiFile(file)
-  const rapporto = readFileSync(file, 'utf8')
+  const rapporto = await salva('#rapporto', file)
   assert.match(rapporto, /Versione inferiore/)
   assert.doesNotMatch(rapporto, /riservato|\/scratch|https?:|\.invalid/)
   await clic('#rapporto')
@@ -186,9 +183,7 @@ export async function caricoFinestra({ f, apri, esegui, clic, attendi, vede, mos
   await cerca('#1000')
   await conta(1)
   uscita = '/scratch/catalogo.txt'
-  await clic('#rapporto')
-  await attendiFile(uscita)
-  const tutti = readFileSync(uscita, 'utf8')
+  const tutti = await salva('#rapporto', uscita)
   assert.match(tutti, /1000 siti/)
   assert.match(tutti, /Sito 1000 /)
   assert.doesNotMatch(tutti, /\.invalid|riservato|\/scratch|https?:/)
@@ -226,9 +221,7 @@ export async function caricoFinestra({ f, apri, esegui, clic, attendi, vede, mos
   assert.equal(await esegui("security.rapporto({siti:[3],avviso:'WOO-2021-09-21'}).then(r=>r.errore)"), true)
   assert.equal(await esegui("security.rapporto({siti:[1],avviso:'https://esempio.invalid'}).then(r=>r.errore)"), true)
   assert.ok(!existsSync(uscita))
-  await clic('#rapporto-filtrato')
-  await attendiFile(uscita)
-  const filtrato = readFileSync(uscita, 'utf8')
+  const filtrato = await salva('#rapporto-filtrato', uscita)
   assert.equal(filtrato.match(/^Sito \d+ /gm)?.length, 134)
   assert.equal(filtrato.match(/WOO-2021-09-21 · inattivo/g)?.length, 134)
   assert.doesNotMatch(filtrato, /GHSL-|\.invalid|riservato|\/scratch|https?:/)
@@ -243,9 +236,7 @@ export async function caricoFinestra({ f, apri, esegui, clic, attendi, vede, mos
   await cerca('#123')
   await conta(1)
   uscita = '/scratch/singolo.txt'
-  await clic('#rapporto-filtrato')
-  await attendiFile(uscita)
-  const singolo = readFileSync(uscita, 'utf8')
+  const singolo = await salva('#rapporto-filtrato', uscita)
   assert.equal(singolo.match(/^Sito \d+ /gm)?.length, 1)
   assert.match(singolo, /^Sito 123 /m)
   assert.doesNotMatch(singolo, /#123|\.invalid|riservato|\/scratch|https?:/)

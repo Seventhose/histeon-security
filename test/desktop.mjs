@@ -26,6 +26,18 @@ async function attendi(condizione, nome = condizione) {
 }
 const vede = s => attendi(() => esegui('Boolean(document.querySelector(' + JSON.stringify(s) + '))'), s)
 const testo = s => esegui('document.querySelector(' + JSON.stringify(s) + ').innerText')
+async function salva(selettore, percorso) {
+  // Il file può essere già visibile mentre la finestra attende ancora la risposta del processo principale.
+  const conferma = () => esegui("document.querySelector('#messaggio:not([hidden])')?.textContent")
+  const attesa = selettore === '#esporta' ? 'Inventario salvato senza nome del sito o indirizzo.' : 'Rapporto salvato senza indirizzi.'
+  assert.equal(existsSync(percorso), false)
+  assert.equal(await conferma(), undefined, 'Una conferma precedente è ancora visibile')
+  await clic(selettore)
+  await attendi(async () => (await conferma()) === attesa, 'conferma del salvataggio ' + selettore)
+  const dati = readFileSync(percorso, 'utf8')
+  assert.ok(dati.length > 0)
+  return dati
+}
 const mostra = async nome => {
   await esegui('document.fonts.ready.then(() => true)')
   await pausa(180)
@@ -108,12 +120,13 @@ async function prova() {
   let selezione
   dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [selezione] })
   dialog.showSaveDialog = async () => ({ canceled: false, filePath: '/scratch/inventario.json' })
-  await clic('#esporta')
-  await attendi(() => existsSync('/scratch/inventario.json') && readFileSync('/scratch/inventario.json').length > 0, 'esportazione')
-  assert.deepEqual(JSON.parse(readFileSync('/scratch/inventario.json')), daEsempio().siti[0].inventario)
+  const salvato = await salva('#esporta', '/scratch/inventario.json')
+  assert.deepEqual(JSON.parse(salvato), daEsempio().siti[0].inventario)
   await clic('#esporta')
   await vede('dialog[open]')
   assert.equal(await testo('#titolo-dialogo'), 'Esportazione non riuscita')
+  assert.match(await testo('#corpo-dialogo'), /esiste già/)
+  assert.equal(readFileSync('/scratch/inventario.json', 'utf8'), salvato)
   await chiudi()
   const apri = async (n, nome) => {
     selezione = nome
@@ -148,7 +161,7 @@ async function prova() {
   assert.equal(await testo('#titolo'), vecchio)
   await chiudi()
   console.log('OK Esportazione senza sovrascrittura, JSON, cartella, rilettura, copia MainWP, pagine e gestione errori')
-  await caricoFinestra({ f, apri, esegui, clic, attendi, vede, mostra, testo, accessibilita, chiudi, premi })
+  await caricoFinestra({ f, apri, esegui, clic, attendi, vede, mostra, testo, accessibilita, chiudi, premi, salva })
   assert.deepEqual(errori, [])
 }
 prova().then(() => app.exit(0)).catch(e => { console.error(e); app.exit(1) })
