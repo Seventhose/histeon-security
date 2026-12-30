@@ -128,11 +128,11 @@ function lettore(aggiungi) {
 // Le tabelle estranee si saltano prima della conversione da UTF-8. Il limite vale anche per esse.
 function separatore(parser) {
   const inizio = /^(?:CREATE TABLE|INSERT INTO) \x60[a-zA-Z0-9_]{0,40}mainwp_wp(?:_sync|_options)?\x60/
-  let parti = [], lunghezza = 0, utile = false
-  function completa(bytes) {
-    if (!parser.inCorso() && !inizio.test(bytes.toString('latin1', 0, 96))) return
-    const fine = bytes.length - Number(bytes.at(-1) === 13)
-    parser.leggi(bytes.toString('utf8', 0, fine))
+  const parti = []
+  let lunghezza = 0, utile = false, incerta = false
+  function completa(bytes, da, fine) {
+    if (fine > da && bytes[fine - 1] === 13) fine--
+    parser.leggi(bytes.toString('utf8', da, fine))
   }
   return {
     leggi(blocco) {
@@ -140,21 +140,40 @@ function separatore(parser) {
       while (i < blocco.length) {
         const nl = blocco.indexOf(10, i)
         const fine = nl < 0 ? blocco.length : nl
-        if (!lunghezza) utile = parser.inCorso() || blocco[i] === 67 || blocco[i] === 73
+        if (!lunghezza) {
+          utile = parser.inCorso()
+          incerta = !utile && (blocco[i] === 67 || blocco[i] === 73)
+        }
         lunghezza += fine - i
         if (lunghezza > 8 * MiB) throw new RangeError('Riga troppo grande.')
-        if (utile) {
-          const parte = blocco.subarray(i, fine)
-          if (nl < 0 || parti.length) parti.push(parte)
-          if (nl >= 0) completa(parti.length ? Buffer.concat(parti, lunghezza) : parte)
+        // Il prefisso più lungo ammesso è inferiore a 96 byte, anche su più blocchi.
+        if (incerta && (nl >= 0 || lunghezza >= 96)) {
+          const n = Math.min(96, lunghezza)
+          const prefisso = parti.length
+            ? Buffer.concat([...parti, blocco.subarray(i, fine)], n).toString('latin1')
+            : blocco.toString('latin1', i, i + n)
+          utile = inizio.test(prefisso)
+          incerta = false
+          if (!utile) parti.length = 0
+        }
+        if (utile || incerta) {
+          if (nl < 0 || parti.length) parti.push(blocco.subarray(i, fine))
+          if (nl >= 0) {
+            if (parti.length) completa(Buffer.concat(parti, lunghezza), 0, lunghezza)
+            else completa(blocco, i, fine)
+          }
         }
         if (nl < 0) return
-        if (parti.length) parti = []
+        if (parti.length) parti.length = 0
         lunghezza = 0
         i = nl + 1
       }
     },
-    fine() { if (parti.length) completa(Buffer.concat(parti, lunghezza)) }
+    fine() {
+      if (!parti.length) return
+      const riga = Buffer.concat(parti, lunghezza)
+      if (utile || inizio.test(riga.toString('latin1', 0, 96))) completa(riga, 0, lunghezza)
+    }
   }
 }
 

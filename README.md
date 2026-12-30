@@ -2,9 +2,11 @@
 
 Histeon Security legge sul tuo computer l’inventario di WordPress, confronta due rilevazioni e cerca componenti su più siti. Puoi usarlo su Linux o Windows x64, senza installare un plugin. L’accesso alle origini è in **sola lettura**.
 
-**Anteprima 0.4.0** · Il confronto usa **20 avvisi storici**. Prima di intervenire consulta i bollettini aggiornati del produttore. L’app non applica patch, non filtra il traffico e non certifica la sicurezza del sito.
+**Anteprima 0.4.1** · Il confronto usa **20 avvisi storici**. Prima di intervenire consulta i bollettini aggiornati del produttore. L’app non applica patch, non filtra il traffico e non certifica la sicurezza del sito.
 
 ![Ricerca di WooCommerce fra quattro siti di esempio nella finestra di Histeon Security](docs/ricerca.png)
+
+La 0.4.1 riutilizza le voci identiche all’interno di una lettura, compatta l’indice e ripristina subito i risultati quando torni all’elenco. Se rileggi la fonte, ricalcola le corrispondenze. Trovi le [misure su 100.000 componenti](docs/Prestazioni.md) insieme ai comandi per ripetere la prova.
 
 ## Provalo in un minuto
 

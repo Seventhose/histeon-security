@@ -42,6 +42,47 @@ const siti = [a, b, inv([]), inv([doppio, doppio]), esempio.inventario].map((inv
   raw: 'https://privato.invalid/?esempio=riservato', errore: i === 1, sincronizzato: 1700000000
 }))
 const indice = structuredClone(indiceComponenti(siti))
+// Anche lo stesso nome, con stato, edizione o secondo fattore diversi, resta distinguibile.
+const combinazioni = []
+for (const tipo of ['plugin', 'tema']) for (const attivo of [true, false, null]) {
+  for (const versione of [null, '1.2', '1.2.0', '123456.234567.345678.456789']) {
+    for (const edizione of [undefined, 'free', 'premium']) for (const secondo of [undefined, true, false]) {
+      combinazioni.push({ tipo, slug: 'x'.repeat(100), versione, attivo,
+        ...(edizione && { edizione }), ...(secondo !== undefined && { secondo_fattore: secondo }) })
+    }
+  }
+}
+const varianti = inv([...combinazioni, ...combinazioni])
+const replica = structuredClone(indiceComponenti([{ id: 501, inventario: varianti }]))
+assert.deepEqual(inventarioDaIndice(replica, 0), varianti)
+assert.equal(cercaComponenti(replica, 'tema inattivo 1.2')[0].numero, 18)
+assert.equal(cercaComponenti(replica, 'x'.repeat(100))[0].numero, 432)
+assert.deepEqual(cercaComponenti(replica, 'x'.repeat(101)), [])
+const contigue = indiceComponenti([{ id: 9, inventario: inv([v('alfa', null), v('beta', '12.3'), v('beta12')]) }])
+assert.deepEqual(cercaComponenti(contigue, 'alfabeta'), [])
+assert.deepEqual(cercaComponenti(contigue, 'beta12 12.3'), [])
+assert.deepEqual(cercaComponenti(contigue, '12')[0].primo, v('beta12'))
+assert.deepEqual(cercaComponenti(contigue, 'BETA beta 12.3')[0].primo, v('beta', '12.3'))
+assert.deepEqual(cercaComponenti(contigue, 'beta12 12 beta 3.2')[0].primo, v('beta12'))
+for (const n of [0, 1, 255, 256, 257, 65535, 65536, 65537, 100000]) {
+  const gruppi = []
+  for (let j = 0; j < n; j += 1000) {
+    const componenti = Array.from({ length: Math.min(1000, n - j) }, (_, k) => v('parte-' + (j + k) + '-fine'))
+    gruppi.push({ id: gruppi.length + 1, inventario: inv(componenti) })
+  }
+  const i = structuredClone(indiceComponenti(gruppi))
+  assert.equal(i.codici.length, n)
+  assert.deepEqual(cercaComponenti(i, 'mancante'), [])
+  if (!n) continue
+  const ultimo = gruppi.at(-1), voce = ultimo.inventario.componenti.at(-1)
+  assert.deepEqual(inventarioDaIndice(i, gruppi.length - 1), ultimo.inventario)
+  assert.deepEqual(cercaComponenti(i, voce.slug), [{ id: ultimo.id, numero: 1, primo: voce }])
+  const tutte = cercaComponenti(i, 'plugin attivo')
+  assert.equal(tutte.reduce((a, r) => a + r.numero, 0), n)
+  tutte[0].primo.slug = 'modifica'
+  assert.equal(cercaComponenti(i, 'attivo plugin')[0].primo.slug, 'parte-0-fine')
+}
+console.log('OK Campi opzionali, confini delle parole e cambi di capacità fino a 100.000 codici distinti.')
 for (const [i, s] of siti.entries()) assert.equal(esporta(inventarioDaIndice(indice, i)), esporta(s.inventario))
 assert.throws(() => inventarioDaIndice(indice, -1))
 assert.throws(() => inventarioDaIndice(indice, '1'))

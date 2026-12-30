@@ -47,7 +47,7 @@ export async function percorso(p, tipo) {
 export async function elenco(dir, massimo) {
   await percorso(dir, 'isDirectory')
   const elementi = []
-  for await (const voce of await opendir(dir)) {
+  for await (const voce of await opendir(dir, { bufferSize: 256 })) {
     if (elementi.length >= massimo) throw new RangeError('Troppi elementi nella cartella.')
     elementi.push(voce)
   }

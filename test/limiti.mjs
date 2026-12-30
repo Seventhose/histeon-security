@@ -4,10 +4,10 @@ import { gzipSync } from 'node:zlib'
 import { join } from 'node:path'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { creaCopia, righe } from './carico-dati.mjs'
+import { creaCopia, righe, schema } from './carico-dati.mjs'
 import { daFile, daCartella, esporta } from '../fonti/catalogo.mjs'
 import { MiB } from '../fonti/lettura.mjs'
-import { analizza, conteggi, stato } from '../motore/inventario.mjs'
+import { analizza, conteggi, stato, daMainWP, lettoreMainWP } from '../motore/inventario.mjs'
 
 const root = mkdtempSync(join(tmpdir(), 'hs-grande-'))
 const nuovo = (n, contenuto) => {
@@ -122,6 +122,58 @@ for (let i = 0; i < 1000; i++) {
 console.log('OK 20.000 esiti confrontati con la valutazione singola e i conteggi.')
 
 if (process.argv[2] === '--estesa') {
+  // La classe di una riga si decide dal prefisso, che può cominciare alla fine di un blocco.
+  const estranea = 'INSERT INTO ' + String.fromCharCode(96) + 'x_mainwp_wp_extra' + String.fromCharCode(96) + ' VALUES '
+  const lunga = estranea.padEnd(8 * MiB, 'a')
+  assert.deepEqual(await daFile(zip(lunga + '\n' + originale)), catalogo)
+  await assert.rejects(daFile(zip(lunga + 'a\n' + originale)), RangeError)
+  const massimoPrefisso = originale.replaceAll('m_mainwp_wp', 'p'.repeat(40) + 'mainwp_wp')
+  for (const n of [1, 6, 12, 49, 63, 95, 96]) {
+    const bordo = 'x'.repeat(MiB - n - 1) + '\n'
+    assert.deepEqual(await daFile(zip(bordo + massimoPrefisso)), catalogo)
+    assert.deepEqual(await daFile(zip(bordo + lunga + '\n' + originale + estranea)), catalogo)
+  }
+  const converti = lettoreMainWP()
+  const lista = JSON.stringify([{ slug: 'x/p.php', version: '1.2', active: 1 }, { slug: '../scartato' }])
+  const condivise = schema('') +
+    "(1,'','" + lista + "','[]',0,0,''),(2,'','" + lista + "','[]',1,1,'')," +
+    "(3,'','" + lista + "',NULL,0,0,''),(4,'','" + lista + "','[{}]',0,0,'');\n" +
+    schema('_sync') + "(2,1700000002,'errore'),(1,1700000001,'');\n" +
+    schema('_options') + "(1,'site_info','{\"wpversion\":\"6.4\"}'),(2,'site_info','{\"wpversion\":\"6.5\"}');\n"
+  const { siti } = await daFile(zip(condivise))
+  assert.deepEqual(siti.map(s => [s.id, s.inventario.componenti[0].versione, s.saltati, s.listeMancanti]),
+    [[1, '6.4', 1, false], [2, '6.5', 1, false], [3, null, 1, true], [4, null, 2, false]])
+  assert.deepEqual(siti.slice(0, 2).map(s => [s.sincronizzato, s.errore, s.prova, s.sospeso]),
+    [[1700000001, false, false, false], [1700000002, true, true, true]])
+  const [a, b] = siti.map(s => s.inventario.componenti)
+  assert.notEqual(a, b)
+  assert.notEqual(a[0], b[0])
+  assert.equal(a[1], b[1])
+  assert.ok(Object.isFrozen(a[1]))
+  a.pop()
+  assert.equal(b.length, 2)
+  const stati = [0, 1, '1', '0', false, true, null, '', '2', [], {}]
+  const versioni = ['1.2', '1.2.0', 'beta', 1.2, false, null, [], {}, '9'.repeat(1024)]
+  for (const active of stati) for (const parent_active of stati) {
+    const plugins = versioni.map(version => ({ slug: 'x/p.php', active, version }))
+    const themes = plugins.map(v => ({ ...v, slug: 'x', parent_active }))
+    const dati = { wpversion: '6.5', plugins, themes }
+    assert.deepEqual(converti(dati), daMainWP(dati))
+  }
+  const imposta = (i, n) => ({
+    plugins: Array.from({ length: n }, (_, j) => ({ slug: 'm' + (i + j) + '.php', active: 1, version: '1.1' })),
+    themes: []
+  })
+  for (const i of [0, 1500, 3000, 0]) {
+    const dati = imposta(i, 1500)
+    const a = converti(dati), b = converti(dati)
+    assert.deepEqual(a, daMainWP(dati))
+    for (const [j,v] of a.componenti.entries()) {
+      if (v === b.componenti[j]) assert.ok(Object.isFrozen(v))
+    }
+    if (i >= 3000) assert.ok(a.componenti.every((v,j) => v !== b.componenti[j]))
+  }
+  console.log('OK Righe esterne, prefissi a cavallo dei blocchi, stati dei temi e dizionario limitato.')
   const membro = gzipSync('y'.repeat(MiB - 1) + '\n', { level: 1 })
   await assert.rejects(daFile(nuovo('espansione.sql.gz', Buffer.concat(Array(769).fill(membro)))), RangeError)
   const esercizio = originale.replace("(1,'estranea','riservato'),", "(1,'estranea','riservato'),\n".repeat(100001))

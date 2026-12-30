@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import { daMainWP, oggetto } from '../motore/inventario.mjs'
+import { lettoreMainWP, oggetto } from '../motore/inventario.mjs'
+import { versione } from '../motore/versioni.mjs'
 import { elenco, json, MiB, percorso, primiByte, sotto } from './lettura.mjs'
 import { estraiCopia } from './copia.mjs'
 
@@ -28,9 +29,42 @@ function nomeSito(raw, n) {
   } catch { return anonimo }
 }
 
+// Durante una sola importazione conserviamo le impronte delle liste, senza i campi liberi del JSON.
+function lettoreListe() {
+  const converti = lettoreMainWP()
+  const combinazioni = new Map()
+  let riferimenti = 0
+  return r => {
+    // La lunghezza distingue la fine dei plugin dall'inizio dei temi.
+    const chiave = typeof r.plugins === 'string' && typeof r.themes === 'string' &&
+      r.plugins.length + r.themes.length <= 32768
+      ? createHash('sha256').update(r.plugins.length + ':').update(r.plugins).update(r.themes).digest('hex') : null
+    const nota = chiave && combinazioni.get(chiave)
+    if (nota) {
+      const componenti = nota.voci.slice()
+      componenti[0] = { ...componenti[0] }
+      return { inventario: { completo: false, componenti }, listeMancanti: false, saltati: nota.saltati }
+    }
+    const plugins = decodifica(r.plugins)
+    const themes = decodifica(r.themes)
+    const inventario = converti({ plugins, themes, wpversion: null })
+    const listeMancanti = !Array.isArray(plugins) || !Array.isArray(themes)
+    const attesi = (Array.isArray(plugins) ? plugins.length : 0) + (Array.isArray(themes) ? themes.length : 0)
+    const voci = inventario.componenti
+    const saltati = attesi + 1 - voci.length
+    if (chiave && !listeMancanti && combinazioni.size < 256 && riferimenti + voci.length <= 16384 &&
+        voci.every((v, i) => !i || Object.isFrozen(v))) {
+      combinazioni.set(chiave, { voci, saltati })
+      riferimenti += voci.length
+    }
+    return { inventario, listeMancanti, saltati }
+  }
+}
+
 // Le tabelle possono presentarsi in qualunque ordine. I record si uniscono per ID, mai per nome.
 function raccolta() {
   const mappe = { siti: new Map(), sync: new Map(), opzioni: new Map() }
+  const leggiListe = lettoreListe()
   let quanti = 0
   function aggiungi(tipo, r) {
     if (tipo === 'opzioni' && r.name !== 'site_info') return
@@ -42,18 +76,14 @@ function raccolta() {
       mappa.set(id, { sincronizzato: data(r.dtsSync), errore: Boolean(r.sync_errors && r.sync_errors !== '0') })
     } else if (tipo === 'opzioni') {
       const info = decodifica(r.value)
-      mappa.set(id, oggetto(info) && typeof info.wpversion === 'string' ? info.wpversion.slice(0, 64) : null)
+      mappa.set(id, oggetto(info) ? versione(info.wpversion) : null)
     } else {
-      const plugins = decodifica(r.plugins)
-      const themes = decodifica(r.themes)
-      const inventario = daMainWP({ plugins, themes, wpversion: null })
+      const { inventario, listeMancanti, saltati } = leggiListe(r)
       quanti += inventario.componenti.length
       if (quanti > 100000) throw new RangeError('Catalogo troppo grande.')
-      const attesi = [plugins, themes].reduce((n, lista) => n + (Array.isArray(lista) ? lista.length : 0), 0)
       mappa.set(id, {
         id, nome: nomeSito(r.url, id), sospeso: flag(r.suspended), prova: flag(r.is_staging),
-        listeMancanti: !Array.isArray(plugins) || !Array.isArray(themes),
-        saltati: attesi + 1 - inventario.componenti.length, inventario
+        listeMancanti, saltati, inventario
       })
     }
   }
@@ -61,7 +91,7 @@ function raccolta() {
     if (!mappe.siti.size) throw new Error('Nessun sito disponibile.')
     return [...mappe.siti.values()].map(sito => {
       const info = mappe.sync.get(sito.id) || { sincronizzato: null, errore: false }
-      sito.inventario.componenti[0] = daMainWP({ wpversion: mappe.opzioni.get(sito.id) }).componenti[0]
+      sito.inventario.componenti[0].versione = mappe.opzioni.get(sito.id) ?? null
       return { ...sito, ...info }
     }).sort((a, b) => a.nome.localeCompare(b.nome, 'it') || a.id - b.id)
   }

@@ -2,6 +2,7 @@
 import { app, dialog } from 'electron'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { setTimeout as pausa } from 'node:timers/promises'
+import { gunzipSync, gzipSync } from 'node:zlib'
 import assert from 'node:assert/strict'
 import { creaCopia } from './carico-dati.mjs'
 import { daEsempio } from '../fonti/catalogo.mjs'
@@ -146,9 +147,12 @@ export async function caricoFinestra({ f, apri, esegui, clic, attendi, vede, mos
   await clic('[data-filtro="errori"]')
   await conta(1000)
   await valore('[aria-label="Ordina elenco"]', 'priorita', 'change')
-  await cerca('senza-risultati')
+  assert.equal(await esegui("(() => {const e=document.querySelector('#contenuto input');" +
+    "e.value='senza-risultati'; e.dispatchEvent(new Event('input'));" +
+    "return document.querySelector('.hs-tabella').inert && document.querySelector('.hs-pagina').inert})()"), true)
   await cerca('woocommerce 5.4.0 attivo')
   await conta(533)
+  assert.equal(await esegui("document.querySelector('.hs-tabella').inert || document.querySelector('.hs-pagina').inert"), false)
   await evidenzia('ricerca-siti')
   await accessibilita('Ricerca tra siti')
   for (const larghezza of [990, 800, 760]) {
@@ -161,7 +165,9 @@ export async function caricoFinestra({ f, apri, esegui, clic, attendi, vede, mos
   await vede('.hs-riga--voce')
   assert.equal(await esegui("document.querySelector('#contenuto input').value"), 'woocommerce 5.4.0 attivo')
   assert.match(await testo('.hs-riga--voce'), /5\.4\.0/)
-  await clic('[data-vista="siti"]')
+  // La lista già calcolata si ricostruisce nello stesso evento, senza una nuova richiesta.
+  assert.equal(await esegui("(() => {document.querySelector('[data-vista=\"siti\"]').click();" +
+    "return document.querySelector('.hs-pannello [role=\"status\"]').textContent.startsWith('533 di ')})()"), true)
   await conta(533)
   await cerca('libreria-9 attivo')
   await conta(1000)
@@ -271,4 +277,19 @@ export async function caricoFinestra({ f, apri, esegui, clic, attendi, vede, mos
   dialog.showOpenDialog = scegli
   await riposo()
   console.log('OK Prova guidata con i quattro siti e le due variazioni del negozio.')
+  await clic('[data-vista="siti"]')
+  await cerca('woocommerce 9.8.5 attivo')
+  await conta(1)
+  assert.match(await testo('.hs-risultato'), /9\.8\.5/)
+  const fileProva = '/scratch/catalogo-di-prova.sql.gz'
+  const aggiornato = gunzipSync(readFileSync(fileProva)).toString().replaceAll('9.8.5', '9.8.7')
+  writeFileSync(fileProva, gzipSync(aggiornato))
+  await clic('#rileggi')
+  await chiuso()
+  await conta(0)
+  assert.equal(await esegui("document.querySelector('#contenuto input').value"), 'woocommerce 9.8.5 attivo')
+  await cerca('woocommerce 9.8.7 attivo')
+  await conta(1)
+  assert.match(await testo('.hs-risultato'), /9\.8\.7/)
+  console.log('OK Ritorno immediato alla ricerca, blocco delle vecchie righe e nuovi risultati dopo la rilettura.')
 }

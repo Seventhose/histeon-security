@@ -2,6 +2,8 @@ import { icona } from './icone.mjs'
 import { scritto, span, blocco, bottone, numero, pannello, p, plurale } from './elementi.mjs'
 
 const perPagina = 30
+// Unicamente l'ultimo risultato del catalogo aperto. Anche una rilettura crea una nuova lista.
+const ultimeRicerche = new WeakMap()
 export const filtri = () => ({ testo: '', filtro: 'tutti', ordine: 'nome', pagina: 0 })
 export const contiene = (valori, q) => !q || valori.some(v => v != null && String(v).toLowerCase().includes(q))
 
@@ -15,7 +17,7 @@ function menu(nome, voci, valore) {
 
 // Paginazione e filtri comuni. Le risposte di una ricerca superata non sostituiscono quelle correnti.
 export function elenco({ destinazione, titolo, righe, etichetta, opzioni, filtra, riga, stato = filtri(),
-  ordini, cercaAltrove, indicatori, intestazione, suggerimento, esporta }) {
+  ordini, cercaAltrove, catalogo, indicatori, intestazione, suggerimento, esporta }) {
   const cerca = scritto('input', 'hs-cerca__campo')
   cerca.type = 'search'
   cerca.maxLength = 160
@@ -64,7 +66,8 @@ export function elenco({ destinazione, titolo, righe, etichetta, opzioni, filtra
     barra.append(ordine)
     ordine.addEventListener('change', aggiorna)
   }
-  let richiesta = 0, attesa, ultima = '', abbinamenti = new Map(), filtrate = []
+  const precedente = catalogo && ultimeRicerche.get(catalogo)
+  let richiesta = 0, attesa, ultima = precedente?.testo ?? '', abbinamenti = precedente?.risultati ?? new Map(), filtrate = []
   function azzera() {
     cerca.value = ''
     select.value = 'tutti'
@@ -100,10 +103,16 @@ export function elenco({ destinazione, titolo, righe, etichetta, opzioni, filtra
     avanti.disabled = stato.pagina + 1 >= pagine
     pagina.append(indietro, span('Pagina ' + (stato.pagina + 1) + ' di ' + pagine, 'hs-meta'), avanti)
   }
+  function inAttesa(valore) {
+    // Impedisce di aprire o sfogliare i risultati precedenti con il testo della nuova ricerca.
+    tabella.inert = pagina.inert = valore
+    if (valore) tabella.setAttribute('aria-busy', 'true')
+    else tabella.removeAttribute('aria-busy')
+  }
   function applica(q) {
     filtrate = righe.filter(v => filtra(v, stato.filtro, q, abbinamenti.get(v.id)))
     if (ordine && ordini[stato.ordine][1]) filtrate.sort(ordini[stato.ordine][1])
-    tabella.removeAttribute('aria-busy')
+    inAttesa(false)
     mostra()
   }
   function esegui(ritardo) {
@@ -114,32 +123,35 @@ export function elenco({ destinazione, titolo, righe, etichetta, opzioni, filtra
     if (!cercaAltrove || !q || /^#?\d+$/.test(q)) {
       ultima = ''
       abbinamenti = new Map()
+      if (catalogo) ultimeRicerche.delete(catalogo)
       applica(q)
     } else if (q === ultima) applica(q)
     else {
       selezione.hidden = true
       quanti.textContent = 'Ricerca in corso…'
-      tabella.setAttribute('aria-busy', 'true')
+      inAttesa(true)
       attesa = setTimeout(async () => {
         if (!contenitore.isConnected || attuale !== richiesta) return
         const dati = await cercaAltrove(q).catch(() => null)
         if (!contenitore.isConnected || attuale !== richiesta) return
         if (!dati?.valore) {
-          tabella.removeAttribute('aria-busy')
+          inAttesa(false)
           quanti.textContent = 'Ricerca interrotta'
           tabella.replaceChildren(blocco('hs-vuoto', p('Riprova con meno termini.'), bottone('Azzera filtri', 'hs-link', azzera)))
           pagina.replaceChildren()
           return
         }
         ultima = q
-        abbinamenti = new Map(dati.valore.map(v => [v.id, v]))
+        abbinamenti = new Map()
+        for (const v of dati.valore) abbinamenti.set(v.id, v)
+        if (catalogo) ultimeRicerche.set(catalogo, { testo: q, risultati: abbinamenti })
         applica(q)
       }, ritardo)
     }
   }
   function aggiorna(e) {
     Object.assign(stato, { testo: cerca.value, filtro: select.value, ordine: ordine?.value || 'nome', pagina: 0 })
-    esegui(e?.type === 'input' ? 85 : 0)
+    esegui(e?.type === 'input' && righe.length > perPagina ? 45 : 0)
   }
   cerca.addEventListener('input', aggiorna)
   select.addEventListener('change', aggiorna)
@@ -190,6 +202,6 @@ export function elencoSiti(destinazione, tutti, stato, riga, esporta, rimuovi) {
     ],
     filtra: (v, f, q, esito) => predicati[f](v) && (q.startsWith('#') ? q === '#' + v.id :
       esito || contiene([v.nome, v.id, v.wordpress], q)),
-    cercaAltrove: q => window.security.cerca(q)
+    catalogo: tutti, cercaAltrove: q => window.security.cerca(q)
   })
 }

@@ -1,7 +1,7 @@
 {
   "name": "histeon-security",
   "productName": "Histeon Security",
-  "version": "0.4.0-locale.1",
+  "version": "0.4.1-locale.1",
   "description": "Inventario e confronto locale di WordPress con il connettore in sola lettura",
   "private": true,
   "license": "GPL-3.0-or-later",

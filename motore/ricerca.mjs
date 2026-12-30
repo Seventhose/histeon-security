@@ -7,18 +7,29 @@ export function criteri(testo) {
   if (!q) return null
   const parole = [...new Set(q.split(/\s+/))]
   if (parole.length > 12) throw new RangeError('Troppi termini di ricerca.')
-  const tipi = [], versioni = [], stati = [], termini = []
+  let tipo, numero, stato, impossibile = false
+  const termini = []
   for (const p of parole) {
-    if (['plugin', 'tema', 'core'].includes(p)) tipi.push(p)
-    else if (versione(p)) versioni.push(p)
-    else if (['attivo', 'inattivo', 'ignoto'].includes(p)) stati.push(p)
-    else termini.push(p)
+    if (['plugin', 'tema', 'core'].includes(p)) {
+      if (tipo) impossibile = true
+      tipo = p
+    } else if (versione(p)) {
+      if (numero) impossibile = true
+      numero = p
+    } else if (['attivo', 'inattivo', 'ignoto'].includes(p)) {
+      if (stato) impossibile = true
+      stato = p
+    } else {
+      if (!/^[a-z0-9_-]{1,100}$/.test(p)) impossibile = true
+      termini.push(p)
+    }
   }
+  termini.sort((a, b) => b.length - a.length)
   return {
-    parola: parole.sort((a, b) => b.length - a.length)[0],
-    verifica(tipo, slug, v, stato) {
-      return tipi.every(t => t === tipo) && versioni.every(t => t === v) && stati.every(t => t === stato) &&
-        termini.every(t => slug.includes(t))
+    tipo, numero, stato, termini, impossibile,
+    verifica(t, slug, v, s) {
+      return !impossibile && (!tipo || tipo === t) && (!numero || numero === v) && (!stato || stato === s) &&
+        termini.every(p => slug.includes(p))
     }
   }
 }

@@ -2,7 +2,7 @@
 import { join, resolve, dirname } from 'node:path'
 import { copyFileSync, mkdirSync, mkdtempSync, chmodSync, renameSync, writeFileSync, readFileSync, symlinkSync, constants, lstatSync } from 'node:fs'
 import assert from 'node:assert/strict'
-import { app, asar, configurazione, esegui, file, fuses, immagine, impronta, integrita, nome, pe, repo, runtime, windows, zip } from './pc-base.mjs'
+import { app, asar, configurazione, esegui, file, fuses, immagine, impronta, integrita, licenza, nome, pe, repo, runtime, windows, zip } from './pc-base.mjs'
 import { percorso } from '../fonti/lettura.mjs'
 import { esempi } from './pc-esempi.mjs'
 
@@ -11,6 +11,7 @@ assert.ok(linux && win && destinazione, 'Indicare gli ZIP Linux e Windows, poi u
 const appimagetool = join(runtime, 'appimagetool-x86_64.AppImage')
 const caricatore = join(runtime, 'runtime-x86_64')
 for (const [p, attesa] of [
+  [licenza, '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986'],
   [linux, '36b44cd0c3d355ee74557bea2353e4539f96e1a09733a52a052bd093134a6142'],
   [win, '20155c8b8aa5b1f575f3757bdf21490e0bac2f19a65a26ce9ba99bcf9f2c69bd'],
   [appimagetool, 'ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0'],
@@ -82,6 +83,7 @@ function personalizzaWindows() {
 }
 
 for (const dir of [destinazione, cartellaWin]) {
+  copia(licenza, join(dir, 'LICENSE-Histeon.txt'))
   copia(join(repo, 'connettore/rileva.php'), join(dir, 'connettore/rileva.php'))
   copia(join(repo, 'docs/Guida-pc.md'), join(dir, 'Guida.txt'))
   mkdirSync(join(dir, 'Esempi'))
@@ -94,6 +96,8 @@ esegui('/usr/bin/zip', ['-q', '-X', '-r', '-6', join(destinazione, zip), nome], 
 console.log('Archivio Windows x64 creato.')
 
 const bin = join(cartellaLinux, 'usr/bin')
+const documenti = join(cartellaLinux, 'usr/share/doc', app.name)
+copia(licenza, join(documenti, 'LICENSE-Histeon.txt'))
 estrai(linux, bin)
 const eseguibile = join(bin, app.name)
 renameSync(join(bin, 'electron'), eseguibile)
@@ -112,7 +116,8 @@ esegui(appimagetool, ['--no-appstream', '--runtime-file', caricatore, '--comp', 
 chmodSync(pacchetto, 0o755)
 console.log('AppImage Linux x64 creata.')
 const impronte = []
-for (const p of [immagine, zip, windows + '/Histeon Security.exe', windows + '/resources/app.asar', 'Guida.txt', 'connettore/rileva.php', ...esempi.keys()]) {
+for (const p of [immagine, zip, windows + '/Histeon Security.exe', windows + '/resources/app.asar',
+  'Guida.txt', 'LICENSE-Histeon.txt', 'connettore/rileva.php', ...esempi.keys()]) {
   impronte.push(await impronta(join(destinazione, p)) + '  ' + p)
 }
 scrivi(join(destinazione, 'SHA256SUMS'), impronte.join('\n') + '\n')

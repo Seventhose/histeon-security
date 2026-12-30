@@ -6,7 +6,7 @@ import { daFile, daRiferimento } from '../fonti/catalogo.mjs'
 import { indiceComponenti, cercaComponenti, confrontaInventari } from '../motore/strumenti.mjs'
 import { tmpdir } from 'node:os'
 import { existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { app, asar, configurazione, esegui, file, fuses, immagine, impronta, integrita, nome, pe, repo, runtime, sha, windows, zip } from '../scripts/pc-base.mjs'
+import { app, asar, configurazione, esegui, file, fuses, immagine, impronta, integrita, licenza, nome, pe, repo, runtime, sha, windows, zip } from '../scripts/pc-base.mjs'
 
 const attesa = JSON.parse(readFileSync(join(repo, 'assets/telaio/impronta.json')))
 assert.equal(attesa.tutto, '6c5b101878a5fe6551bb3edd7eb501ade3b13786f49afce48e36a80d4767383d')
@@ -29,6 +29,9 @@ assert.equal(file.filter(p => p.endsWith('.json')).length, 4)
 assert.equal(file.filter(p => p.includes('LICENSE-')).length, 2)
 assert.equal(file.filter(p => p.endsWith('.woff2')).length, 4)
 assert.equal(app.private, true)
+assert.equal(app.license, 'GPL-3.0-or-later')
+const gpl = '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986'
+assert.equal(await impronta(licenza), gpl)
 assert.ok(file.includes(app.main))
 assert.doesNotMatch(readFileSync(join(repo, 'scripts/pc-pacchetti.mjs'), 'utf8'), /--no-sandbox|--disable-setuid-sandbox|curl |wget /)
 console.log('OK Materiali di Carta, elenco esplicito di ' + file.length + ' file, licenze e versioni degli strumenti.')
@@ -41,7 +44,7 @@ const pacchetto = join(base, immagine)
 const verifica = mkdtempSync(join(tmpdir(), 'verifica-histeon-'))
 const impronte = readFileSync(join(base, 'SHA256SUMS'), 'utf8').trimEnd().split('\n')
 const previsti = [immagine, zip, windows + '/Histeon Security.exe', windows + '/resources/app.asar',
-  'Guida.txt', 'connettore/rileva.php', 'Esempi/catalogo-di-prova.sql.gz', 'Esempi/negozio-prima.json']
+  'Guida.txt', 'LICENSE-Histeon.txt', 'connettore/rileva.php', 'Esempi/catalogo-di-prova.sql.gz', 'Esempi/negozio-prima.json']
 assert.deepEqual(impronte.map(r => r.slice(66)).sort(), previsti.sort())
 for (const riga of impronte) {
   const [hash, p] = riga.split('  ')
@@ -96,6 +99,7 @@ const estrazione = join(verifica, 'windows')
 esegui('/usr/bin/unzip', ['-qq', '-n', join(base, zip), '-d', estrazione], verifica)
 esegui('/usr/bin/diff', ['-qr', win, join(estrazione, nome)], verifica)
 for (const dir of [win, base]) {
+  assert.equal(await impronta(join(dir, 'LICENSE-Histeon.txt')), gpl)
   assert.equal(await impronta(join(dir, 'Guida.txt')), await impronta(join(repo, 'docs/Guida-pc.md')))
   assert.equal(await impronta(join(dir, 'connettore/rileva.php')), await impronta(join(repo, 'connettore/rileva.php')))
   for (const [p, dati] of esempi) assert.deepEqual(readFileSync(join(dir, p)), dati)
@@ -122,6 +126,7 @@ assert.ok(statSync(pacchetto).mode & 0o111)
 const linux = join(verifica, 'linux')
 esegui('/usr/bin/unsquashfs', ['-no-progress', '-processors', '2', '-offset', String(offset), '-dest', linux, pacchetto], verifica)
 const bin = join(linux, 'usr/bin')
+assert.equal(await impronta(join(linux, 'usr/share/doc', app.name, 'LICENSE-Histeon.txt')), gpl)
 const eseguibile = join(bin, app.name)
 assert.ok(statSync(eseguibile).mode & 0o111)
 assert.ok(statSync(join(linux, 'AppRun')).mode & 0o111)

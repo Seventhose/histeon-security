@@ -10,40 +10,70 @@ const riassumi = v => v ? (v.versione || 'versione ignota') + ', ' + stato(v.att
   (v.edizione ? ', ' + v.edizione : '') +
   (typeof v.secondo_fattore === 'boolean' ? ', secondo fattore ' + (v.secondo_fattore ? 'attivo' : 'inattivo') : '') : 'non rilevato'
 
-// La stessa combinazione di prodotto, versione e stato si cerca una volta per tutto il catalogo.
-// I campi normalizzati non contengono spazi. L'ordine di ciascun inventario rimane invariato.
-export function indiceComponenti(siti) {
-  const indice = new Map(), elenco = []
-  const codici = new Uint32Array(siti.reduce((n, s) => n + s.inventario.componenti.length, 0))
-  let fine = 0
-  for (const { id, inventario } of siti) {
-    for (const v of inventario.componenti) {
-      const voce = v.tipo + ' ' + v.slug + ' ' + (v.versione || '-') + ' ' +
-        (v.attivo === null ? 'ignoto' : v.attivo ? 'attivo' : 'inattivo') + ' ' + (v.edizione || '-') + ' ' +
-        (typeof v.secondo_fattore === 'boolean' ? Number(v.secondo_fattore) : '-')
-      let codice = indice.get(voce)
-      if (codice === undefined) { codice = indice.size; indice.set(voce, codice) }
-      codici[fine++] = codice
-    }
-    elenco.push({ id, fine, completo: inventario.completo })
-  }
-  // Una stringa contigua e le posizioni iniziali evitano di clonare fino a 100.000 stringhe in Electron.
-  const voci = new Uint32Array(indice.size + 1)
-  let i = 0
-  for (const voce of indice.keys()) {
-    voci[i + 1] = voci[i] + voce.length
-    i++
-  }
-  return { voci, dati: [...indice.keys()].join(''), codici, elenco }
+// Ogni combinazione conserva una sola copia di slug e versione. I valori sono già normalizzati.
+// Il byte alto di ogni voce contiene la lunghezza dello slug (1–100). Nel byte basso ci sono
+// quattro campi di due bit ciascuno, in ordine di peso crescente.
+const categorie = ['core', 'plugin', 'tema']
+const attivazioni = ['ignoto', 'attivo', 'inattivo']
+const edizioni = [null, 'free', 'premium']
+const valori = [null, true, false]
+function attributi(v) {
+  const stato = v.attivo === null ? 0 : v.attivo ? 1 : 2
+  const edizione = v.edizione === 'free' ? 1 : v.edizione === 'premium' ? 2 : 0
+  const fattore = v.secondo_fattore === true ? 1 : v.secondo_fattore === false ? 2 : 0
+  return (v.slug.length << 8) | (fattore << 6) | (edizione << 4) | (stato << 2) | categorie.indexOf(v.tipo)
 }
 
-function decodifica({ voci, dati: testo }, i) {
-  const voce = testo.slice(voci[i], voci[i + 1])
-  const [tipo, slug, v, s, edizione, fattore] = voce.split(' ')
-  const dati = { tipo, slug, versione: v === '-' ? null : v, attivo: s === 'ignoto' ? null : s === 'attivo' }
-  if (edizione !== '-') dati.edizione = edizione
-  if (fattore !== '-') dati.secondo_fattore = fattore === '1'
-  return dati
+export function indiceComponenti(siti) {
+  const totale = siti.reduce((n, s) => n + s.inventario.componenti.length, 0)
+  const codici = new Uint32Array(totale), voci = new Uint32Array(totale + 1)
+  const campi = new Uint16Array(totale)
+  const prodotti = new Map(), parti = [], elenco = []
+  let fine = 0, distinti = 0
+  function registra(v) {
+    const { slug } = v
+    const versione = v.versione || ''
+    const valore = attributi(v)
+    let noto = prodotti.get(slug)
+    // Molti identificativi compaiono una volta sola. Creiamo la mappa alla seconda variante.
+    if (typeof noto === 'number') {
+      if (campi[noto] === valore && parti[noto * 2 + 1] === versione) return noto
+      const prima = String.fromCharCode(campi[noto]) + parti[noto * 2 + 1]
+      noto = new Map([[prima, noto]])
+      prodotti.set(slug, noto)
+    }
+    if (noto) {
+      const k = String.fromCharCode(valore) + versione
+      const precedente = noto.get(k)
+      if (precedente !== undefined) return precedente
+      noto.set(k, distinti)
+    } else prodotti.set(slug, distinti)
+    parti.push(slug, versione)
+    campi[distinti] = valore
+    voci[distinti + 1] = voci[distinti] + slug.length + versione.length
+    return distinti++
+  }
+  for (const { id, inventario } of siti) {
+    for (const v of inventario.componenti) codici[fine++] = registra(v)
+    elenco.push({ id, fine, completo: inventario.completo })
+  }
+  // Solo i byte effettivamente occupati attraversano il confine tra il lettore e la finestra.
+  return {
+    voci: distinti === totale ? voci : voci.slice(0, distinti + 1),
+    campi: distinti === totale ? campi : campi.slice(0, distinti),
+    dati: parti.join(''), elenco,
+    codici: distinti <= 256 ? new Uint8Array(codici) : distinti <= 65536 ? new Uint16Array(codici) : codici
+  }
+}
+
+function decodifica({ voci, campi, dati }, i) {
+  const c = campi[i], da = voci[i], a = da + (c >>> 8)
+  const voce = { tipo: categorie[c & 3], slug: dati.slice(da, a), versione: dati.slice(a, voci[i + 1]) || null,
+    attivo: valori[(c >>> 2) & 3] }
+  const edizione = edizioni[(c >>> 4) & 3], fattore = valori[(c >>> 6) & 3]
+  if (edizione) voce.edizione = edizione
+  if (fattore !== null) voce.secondo_fattore = fattore
+  return voce
 }
 
 // La finestra ricostruisce solo i dati del sito richiesto, anche per il salvataggio JSON.
@@ -58,17 +88,43 @@ export function inventarioDaIndice(indice, posizione) {
 
 export function cercaComponenti(indice, testo) {
   const filtro = criteri(testo)
-  if (!filtro) return []
-  const { voci, codici, elenco, dati } = indice
-  const esiti = [], corrisponde = new Uint8Array(voci.length)
-  for (let i = 0; i + 1 < voci.length; i++) {
-    const riga = dati.slice(voci[i], voci[i + 1])
-    if (!riga.includes(filtro.parola)) continue
-    const a = riga.indexOf(' '), b = riga.indexOf(' ', a + 1), c = riga.indexOf(' ', b + 1)
-    if (filtro.verifica(riga.slice(0, a), riga.slice(a + 1, b), riga.slice(b + 1, c),
-      riga.slice(c + 1, riga.indexOf(' ', c + 1)))) corrisponde[i] = 1
+  if (!filtro || filtro.impossibile) return []
+  const { voci, campi, codici, elenco, dati } = indice
+  const { tipo, stato, numero, termini } = filtro
+  const maschera = (tipo ? 3 : 0) | (stato ? 12 : 0)
+  const atteso = (tipo ? categorie.indexOf(tipo) : 0) | (stato ? attivazioni.indexOf(stato) << 2 : 0)
+  const esiti = [], corrisponde = new Uint8Array(campi.length)
+  const ultima = numero?.charCodeAt(numero.length - 1), penultima = numero?.charCodeAt(numero.length - 2)
+  const da = numero ? 0 : 1
+  let trovate = 0
+  for (let i = 0; i < campi.length; i++) {
+    let posizione
+    if (!numero && termini.length) {
+      // Cerca il termine più lungo in un'unica stringa. Non accettare risultati che
+      // attraversino la fine dello slug o si trovino nel campo della versione.
+      posizione = dati.indexOf(termini[0], voci[i])
+      if (posizione < 0) break
+      while (posizione >= voci[i + 1]) i++
+    }
+    const c = campi[i]
+    if ((c & maschera) !== atteso) continue
+    const fine = voci[i] + (c >>> 8)
+    if (numero) {
+      // Scarta le versioni con finale diverso prima di confrontare tutto il prefisso comune.
+      const a = voci[i + 1]
+      if (a - fine !== numero.length || dati.charCodeAt(a - 1) !== ultima ||
+          dati.charCodeAt(a - 2) !== penultima || !dati.startsWith(numero, fine)) continue
+    } else if (termini.length && posizione + termini[0].length > fine) continue
+    if (termini.length > da) {
+      const slug = dati.slice(voci[i], fine)
+      let k = da
+      while (k < termini.length && slug.includes(termini[k])) k++
+      if (k < termini.length) continue
+    }
+    corrisponde[i] = 1
+    trovate++
   }
-
+  if (!trovate) return esiti
   let posizione = 0
   for (const { id, fine } of elenco) {
     let primo, numero = 0

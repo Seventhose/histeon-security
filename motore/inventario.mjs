@@ -30,6 +30,17 @@ export function slugMainWP(id, tipo) {
 }
 
 export function daMainWP(dati, listeComplete = false) {
+  return converti(dati, listeComplete)
+}
+
+// Ogni importazione ha un dizionario proprio. Si riusano soltanto voci normalizzate e immutabili.
+// Il limite evita una seconda copia dell'intero indice quando ogni sito ha estensioni diverse.
+export function lettoreMainWP() {
+  const prodotti = { plugin: new Map(), tema: new Map(), voci: 0 }
+  return dati => converti(dati, false, prodotti)
+}
+
+function converti(dati, listeComplete, prodotti) {
   if (!oggetto(dati) || !('wpversion' in dati || Array.isArray(dati.plugins) || Array.isArray(dati.themes))) {
     throw new TypeError('Dati MainWP insufficienti.')
   }
@@ -39,8 +50,11 @@ export function daMainWP(dati, listeComplete = false) {
     const lista = dati[campo]
     if (!Array.isArray(lista)) { completo = false; continue }
     if (lista.length + componenti.length > limiteComponenti) throw new RangeError('Troppi componenti.')
+    const noti = prodotti?.[tipo]
     for (const p of lista) {
-      const slug = slugMainWP(p?.slug, tipo)
+      const id = p?.slug
+      let prodotto = noti?.get(id)
+      const slug = prodotto?.slug ?? slugMainWP(id, tipo)
       if (!slug) { completo = false; continue }
       let attivo = attivazione(p.active)
       if (tipo === 'tema' && p.parent_active != null) {
@@ -48,7 +62,21 @@ export function daMainWP(dati, listeComplete = false) {
         if (padre === true) attivo = true
         if (padre === null && attivo !== true) attivo = null
       }
-      componenti.push({ tipo, slug, attivo, versione: versione(p.version) })
+      const v = versione(p.version)
+      const stato = attivo === null ? 2 : Number(attivo)
+      const nota = prodotto?.varianti[stato]?.get(v)
+      if (nota) { componenti.push(nota); continue }
+      const voce = { tipo, slug, attivo, versione: v }
+      if (noti && prodotti.voci < 2048) {
+        if (!prodotto) {
+          prodotto = { slug, varianti: [] }
+          noti.set(id, prodotto)
+        }
+        const varianti = prodotto.varianti[stato] ??= new Map()
+        varianti.set(v, Object.freeze(voce))
+        prodotti.voci++
+      }
+      componenti.push(voce)
     }
   }
   return { completo, componenti }

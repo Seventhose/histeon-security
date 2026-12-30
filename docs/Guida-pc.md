@@ -1,6 +1,8 @@
 # Histeon Security per il computer
 
-Anteprima locale 0.4.0 per Linux e Windows x64. La finestra si apre su dati di esempio. Puoi usarla senza collegare un sito o installare un plugin. Non avvia server e non scarica modelli.
+Anteprima locale 0.4.1 per Linux e Windows x64. La finestra si apre su dati di esempio. Puoi usarla senza collegare un sito o installare un plugin. Non avvia server e non scarica modelli.
+
+Il codice originale dell’app e del connettore è distribuito con licenza GNU GPL versione 3 o successiva (GPL-3.0-or-later). Nei pacchetti trovi il testo in LICENSE-Histeon.txt. I componenti riutilizzati mantengono le proprie licenze. I sorgenti pubblici sono disponibili su https://github.com/Seventhose/histeon-security.
 
 ## Avvio dai sorgenti
 
@@ -36,7 +38,7 @@ Durante la lettura delle copie, la barra mostra la frazione di archivio letta. P
 1. In **Siti** scrivi il nome del sito o il suo ID esatto, ad esempio `#12`. Per cercare un componente, scrivi il suo identificativo, anche in parte. Prova `woocommerce 9.8.5 attivo`. Le tre condizioni devono valere per la stessa voce. La versione numerica deve corrispondere esattamente al testo registrato.
 2. Puoi usare anche `plugin`, `tema`, `core`, `inattivo` e `ignoto`. Ad esempio `tema ignoto` trova temi con stato di attivazione sconosciuto. La ricerca considera al massimo 160 caratteri e 12 termini.
 3. Premi un contatore per filtrare. Premilo ancora per annullare il filtro. Puoi ordinare per nome, priorità, sincronizzazione meno recente o numero di componenti. Le priorità seguono il numero di corrispondenze, poi le incertezze e gli avvisi inattivi o condizionati. Non sono un punteggio di rischio.
-4. Seleziona un sito per aprire la panoramica. Se hai trovato un componente, si apre **Inventario** con le voci corrispondenti. Tornando a **Siti** ritrovi la ricerca, l’ordinamento e la pagina.
+4. Seleziona un sito per aprire la panoramica. Se hai trovato un componente, si apre **Inventario** con le voci corrispondenti. Tornando a **Siti** ritrovi subito i risultati, l’ordinamento e la pagina. La rilettura della fonte ricalcola i risultati sui nuovi dati.
 
 In **Avvisi**, apri una riga per leggere l’intervallo di versioni, il passo suggerito e la fonte. **Copia link alla fonte** mette il collegamento negli appunti, senza aprire il browser. Con più siti, **Verifiche aperte** mostra gli altri casi per quell’avviso nel catalogo, compreso quello selezionato. Rientrano i componenti osservati con corrispondenza, dati incerti o stato inattivo o condizionato. Una voce mancante non viene conteggiata. **Tutti i siti** chiude questa selezione.
 

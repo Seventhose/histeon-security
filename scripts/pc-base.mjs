@@ -21,9 +21,10 @@ export const asar = richiedi('@electron/asar')
 export const fuses = richiedi('@electron/fuses')
 export const pe = richiedi('resedit')
 export const nome = 'Histeon Security'
+export const licenza = join(repo, 'LICENSE')
 export const app = {
-  name: 'histeon-security', productName: nome, version: '0.4.0-locale.1',
-  private: true, description: 'Inventario locale di WordPress', main: 'desktop/main.mjs'
+  name: 'histeon-security', productName: nome, version: '0.4.1-locale.1',
+  private: true, license: 'GPL-3.0-or-later', description: 'Inventario locale di WordPress', main: 'desktop/main.mjs'
 }
 export const immagine = 'Histeon-Security-linux-x64.AppImage'
 export const zip = 'Histeon-Security-windows-x64.zip'
